@@ -112,6 +112,7 @@ const TASK_LIST = [
       "AI Coding Tools (Claude Code, Codex)",
     ],
     work: [
+      "Shopee",
       "AI Contract Review Platform",
       "UAT Test Case Generator",
       "A/B Test Analyser",
