@@ -47,6 +47,24 @@
         ],
         "createdAt": "2026-11-22T11:39:48.148Z",
         "reason": "Claude triage: the user chose React Bits pieces whose character is a spring (Stack, Jelly Radio, Bounce Cards); DESIGN.md specifies the name-card deal and ticket pop-in as springs. Mild overshoot (1.4), used only for those."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "design/previews/welcome-directions.html"
+        ],
+        "createdAt": "2027-01-01T07:06:17.911Z",
+        "reason": "Claude: #faf8f2 is the site's own Styrofoam White token in DESIGN.md"
+      },
+      {
+        "rule": "organic-clip-path",
+        "value": "*",
+        "files": [
+          "design/previews/welcome-directions.html"
+        ],
+        "createdAt": "2027-01-01T07:06:18.127Z",
+        "reason": "Claude: regular zigzag receipt edge in a throwaway mockup, not an organic contour"
       }
     ]
   }

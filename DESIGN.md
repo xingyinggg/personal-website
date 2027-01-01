@@ -152,14 +152,14 @@ The whole site is one object: an open styrofoam cai fan box sitting on a long ha
 
 The reference photos in `design/refs/` set the truth of the object. A real box is a single white clamshell with a tab latch, and the food is piled over the rice. Real stalls only offer two sauces, curry and sambal. Real stalls mark dishes with small colour-coded price cards. How each dish looks comes from `caifan-dishes.png`. The cute, flat, bright colour mood comes from `colourscheme-cutevibe.png`. The one-object-with-labels structure comes from `3d-label-overallbigpicture.png`.
 
-The food is the personality, and it is never explained: no text names the food, and labels say only the real thing (a section, a project, her name). There is no mascot, no face and no character. The tone is playful and local, but the content is written plainly so it stays credible to a product or engineering recruiter.
+The food is the personality, and outside the welcome (see Welcome box) it is never explained: no text names the food, and labels say only the real thing (a section, a project, her name). There is no mascot, no face and no character. The tone is playful and local, but the content is written plainly so it stays credible to a product or engineering recruiter.
 
 **What is in the scene:**
 
 | Part of the scene                             | Section           | What it holds                                                              |
 | --------------------------------------------- | ----------------- | -------------------------------------------------------------------------- |
 | The rice                                      | About             | The about statement and photo                                              |
-| The three dishes in the box                   | Featured projects | AI Contract Review Platform, MaritimeRiskCare, TaskAllinOne. One stop each |
+| The three dishes in the box                   | Featured projects | The three that fit the picked role. One stop each                          |
 | Six small plates along the front of the table | Projects          | The other projects as side dishes, and the full project list               |
 | Curry pot and sambal pot                      | Skills            | The six skill groups, split across the two sauces                          |
 | The inside of the lid                         | Experience        | A name card: her name, roles, the four jobs and her contacts               |
@@ -172,19 +172,27 @@ Every dish is one real project. Nothing in the scene is decoration that leads no
 
 ### The dishes
 
-The box always holds the same three featured projects, served large and heaped over a full bed of rice, with grains showing under and between them. They are the stars of the scene and the first three stops after the overview. The other projects are side dishes: six small white plates in a row along the front of the table, like a stall's display. Clicking a plate opens that project. Pressing the curry pot pours curry over the food; pressing the sambal pot drops a dollop in the corner of the box. A "Reset the box" control appears once a sauce has been added and takes it off again.
+The box holds the three featured projects of the role picked in the welcome (Product Manager until someone picks), and changing the role drops the new dishes in. They are served large and heaped over a full bed of rice, with grains showing under and between them. They are the stars of the scene and the first three stops after the overview. The other projects are side dishes: six small white plates in a row along the front of the table, like a stall's display. Clicking a plate opens that project. Pressing the curry pot pours curry over the food; pressing the sambal pot drops a dollop in the corner of the box. A "Reset the box" control appears once a sauce has been added and takes it off again.
 
-| Project                     | Dish                | Where                |
-| --------------------------- | ------------------- | -------------------- |
-| AI Contract Review Platform | Sweet and sour pork | In the box, featured |
-| MaritimeRiskCare            | Cabbage             | In the box, featured |
-| TaskAllinOne                | Tomato egg          | In the box, featured |
-| Infoguard                   | Curry chicken       | Side plate           |
-| MakanSimi                   | Fried chicken       | Side plate           |
-| CloudPantry                 | French bean         | Side plate           |
-| HeartSync                   | Eggplant            | Side plate           |
-| ClearPass                   | Steamed egg         | Side bowl            |
-| AfterClass Hackathon UI     | Egg tofu            | Side plate           |
+| Dish                | Projects served as it                  |
+| ------------------- | -------------------------------------- |
+| Sweet and sour pork | AI Contract Review Platform            |
+| Tomato egg          | TaskAllinOne                           |
+| Eggplant            | HeartSync                              |
+| Steamed egg         | ClearPass (in a bowl)                  |
+| Egg tofu            | AfterClass Hackathon UI                |
+| Cabbage             | MaritimeRiskCare, Little Island        |
+| Curry chicken       | Infoguard, Portfolio Website           |
+| Fried chicken       | MakanSimi, A/B Test Analyser           |
+| French bean         | CloudPantry, UAT Test Case Generator   |
+
+| Role              | In the box                                                          |
+| ----------------- | ------------------------------------------------------------------- |
+| Product Manager   | A/B Test Analyser, UAT Test Case Generator, AfterClass Hackathon UI |
+| AI Engineer       | AI Contract Review Platform, UAT Test Case Generator, MaritimeRiskCare |
+| Software Engineer | Little Island, Portfolio Website, TaskAllinOne                      |
+
+A project keeps its dish for every role. There are more projects than dishes, so some share one, and two that share are never on the same role's table. The tables live in `MENU` in `src/data/site.js`.
 
 **The Real Food Rule.** Dishes follow `design/refs/caifan-dishes.png`, not clean geometry. Pieces are irregular and uneven in size, they pile up and overlap, and sauce pools under them and runs between them. Sauces and glazes are glossy: a soft highlight from the one scene light. Vegetables are a little translucent where they are thin.
 
@@ -258,8 +266,8 @@ The palette is taken from the stall: the white of the box, the two sauces, the v
 
 | Kind of work         | Colour   | Projects                                                                |
 | -------------------- | -------- | ----------------------------------------------------------------------- |
-| AI & Data            | grape    | AI Contract Review Platform, ClearPass, MaritimeRiskCare                |
-| Software engineering | bag-blue | TaskAllinOne, MakanSimi, CloudPantry, HeartSync, Infoguard              |
+| AI & Data            | grape    | AI Contract Review Platform, UAT Test Case Generator, A/B Test Analyser, ClearPass, MaritimeRiskCare |
+| Software engineering | bag-blue | TaskAllinOne, Little Island, Portfolio Website, MakanSimi, CloudPantry, HeartSync, Infoguard |
 | Product design       | curry    | AfterClass Hackathon UI, Artify, Cathay Cineplex Digital Transformation |
 
 **The Flat Colour Rule.** Every colour is used flat. A region is one colour edge to edge. There are no gradients, tints or translucent overlays. The one exception is in the 3D scene: sauces, glazes and the plastic bag are glossy, which is how they look in real life.
@@ -288,7 +296,7 @@ The palette is taken from the stall: the white of the box, the two sauces, the v
 
 ### Named rules
 
-**The No Food Words Rule.** No text explains the food. Labels and panels name only the real thing: "About", "MaritimeRiskCare", "Skills". Never "the rice", "curry", "sambal", "dabao" or a dish name.
+**The No Food Words Rule.** No text explains the food, with one exception: the welcome box, and the "Why cai fan?" tag that opens it again, say why the site is a box of cai fan. Labels and panels name only the real thing: "About", "MaritimeRiskCare", "Skills". Never "the rice", "curry", "sambal", "dabao" or a dish name.
 
 **The Mono Is For Price Cards Rule.** Sometype Mono is used only where a real stall prints: the price cards in the scene, and dates.
 
@@ -350,7 +358,7 @@ On a phone the overview frames the box itself, and lets the far ends of the tabl
 
 ## Motion
 
-**The Orbit.** The camera rides a loop round the table, one stop per part: Overview, AI Contract Review Platform, MaritimeRiskCare, TaskAllinOne, Projects (the side plates), About, Experience, Skills, Contact, Scan to connect, and back to the Overview. Scrolling, swiping, ← → (or A D), the stop control and clicking a label move it to a stop, on a spring that eases in and out. The panel opens once the stop is reached. Escape goes back to the Overview.
+**The Orbit.** The camera rides a loop round the table, one stop per part: Overview, the three dishes in the box, Projects (the side plates), About, Experience, Skills, Contact, Scan to connect, and back to the Overview. Scrolling, swiping, ← → (or A D), the stop control and clicking a label move it to a stop, on a spring that eases in and out. The panel opens once the stop is reached. Escape goes back to the Overview.
 
 **The Free Look.** Dragging with a mouse swings the camera freely round the whole table. Letting go leaves it exactly there. It moves to a stop again only on a scroll, a key or a pick, starting from the stop nearest the view. Touch has no free look; a swipe moves between stops.
 
@@ -430,6 +438,19 @@ Navigation is the price cards pinned to the scene, plus one stop control. There 
 - How to get around is taught by the How to order sign (below), not by a hint bar.
 - After a free look, a quiet hint says how to carry on ("Scroll or press → to carry on").
 - If 3D is unavailable, the labels become a plain list and each opens its panel directly.
+
+### Welcome box
+
+The first thing a new visitor sees, and the one place that says why the site is a cai fan box: different dishes for different days, different skills for different problems.
+
+- **Shape:** a styrofoam card, 28px radius, with the panel shadow. The words and the roles are on the left, and a box of compartments is on the right (styrofoam-shade, 18px radius, a darker top edge as if pressed into the foam).
+- **What it does:** picking a role puts its three best-fitting projects in the compartments, one large and two small, each with its dish, its name and the skill it shows. The same three go in the real box behind it, so what a visitor picks is what they find when the box opens. The role is remembered on that device.
+- **Adding a role** is one entry in `MENU` in `src/data/site.js`; its button appears by itself. A dish served in a box needs a picture in `src/assets/plates`.
+- **"Open the box"** is sambal red, so it is not read as one more role.
+- **Disclaimer:** "The food is a metaphor. The projects and experience are real."
+- **When:** on arrival, until it has been closed once on that device. The How to order sign waits until it is closed. "Open the box" closes it and opens the lid. ×, Esc or a press outside only close it. The "Why cai fan?" tag beside the Sound pill opens it again.
+- **Small screens:** one column, as a sheet at the bottom of a phone. Short screens scroll inside it.
+- There is no dark layer behind it: the scene stays bright.
 
 ### How to order sign
 

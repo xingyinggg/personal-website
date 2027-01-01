@@ -75,7 +75,7 @@ const TASK_LIST = [
     name: "Run experiments",
     kind: "design",
     skills: ["A/B Testing", "KPI & Product Metrics", "SQL", "Data Visualisation"],
-    work: ["Shopee"],
+    work: ["Shopee", "A/B Test Analyser"],
   },
   {
     name: "Make sense of data",
@@ -87,13 +87,13 @@ const TASK_LIST = [
     name: "Add AI to a product",
     kind: "ai",
     skills: ["LLM Integration", "OCR & Document Extraction", "Computer Vision (OpenCV)", "Python", "AI Coding Tools (Claude Code, Codex)"],
-    work: ["AI Contract Review Platform", "ClearPass"],
+    work: ["AI Contract Review Platform", "UAT Test Case Generator", "A/B Test Analyser", "ClearPass"],
   },
   {
     name: "Build an app",
     kind: "eng",
     skills: ["JavaScript", "TypeScript", "React", "Next.js", "React Native", "Node.js/Express", "PostgreSQL"],
-    work: ["MindFlex Education", "TaskAllinOne", "HeartSync", "Infoguard"],
+    work: ["MindFlex Education", "TaskAllinOne", "Little Island", "HeartSync", "Infoguard"],
   },
   {
     name: "Ship it",
@@ -134,52 +134,93 @@ export const experience = [
   },
 ];
 
-/* Which cai fan dish each project is served as. `kind` picks the 3D model in
-   BoxScene. The three featured projects fill the box, in stop order; the rest
-   are side dishes on small plates along the front of the table. `zoom`
-   enlarges screenshots whose content is a narrow phone screen in a wide frame. */
-const FEATURED = {
-  "AI Contract Review Platform": { kind: "sweetsour" },
-  MaritimeRiskCare: { kind: "cabbage" },
-  TaskAllinOne: { kind: "tomatoegg" },
+/* Which cai fan dish each project is served as; the kind picks the 3D model in
+   BoxScene. There are more projects than dishes, so some share one: two that
+   share must never be on the same role's table below. */
+const DISH = {
+  "AI Contract Review Platform": "sweetsour",
+  TaskAllinOne: "tomatoegg",
+  HeartSync: "eggplant",
+  ClearPass: "steamedegg",
+  "AfterClass Hackathon UI": "eggtofu",
+  MaritimeRiskCare: "cabbage",
+  "Little Island": "cabbage",
+  Infoguard: "curry",
+  "Portfolio Website": "curry",
+  MakanSimi: "friedchicken",
+  "A/B Test Analyser": "friedchicken",
+  CloudPantry: "frenchbean",
+  "UAT Test Case Generator": "frenchbean",
 };
-const SIDES = {
-  Infoguard: { kind: "curry", zoom: 1.5 },
-  MakanSimi: { kind: "friedchicken" },
-  CloudPantry: { kind: "frenchbean" },
-  HeartSync: { kind: "eggplant" },
-  ClearPass: { kind: "steamedegg" },
-  "AfterClass Hackathon UI": { kind: "eggtofu" },
+
+/* What is served for each role: three projects in the box, each with the skill
+   it shows (the first takes the large space), and six on the side plates, left
+   to right. The rest are in the Projects list. To add a role, add it here: its
+   button in the welcome appears by itself. */
+const MENU = {
+  "Product Manager": {
+    box: {
+      "A/B Test Analyser": "Data analysis",
+      "UAT Test Case Generator": "Requirements and testing",
+      "AfterClass Hackathon UI": "Product design",
+    },
+    plates: ["Infoguard", "AI Contract Review Platform", "Little Island", "TaskAllinOne", "ClearPass", "HeartSync"],
+  },
+  "AI Engineer": {
+    box: {
+      "AI Contract Review Platform": "LLMs and OCR",
+      "UAT Test Case Generator": "AI automation",
+      MaritimeRiskCare: "Data mining",
+    },
+    plates: ["A/B Test Analyser", "Infoguard", "TaskAllinOne", "HeartSync", "ClearPass", "AfterClass Hackathon UI"],
+  },
+  "Software Engineer": {
+    box: {
+      "Little Island": "Game and 3D",
+      "Portfolio Website": "Interactive front end",
+      TaskAllinOne: "Full-stack",
+    },
+    plates: ["AI Contract Review Platform", "CloudPantry", "MakanSimi", "HeartSync", "ClearPass", "AfterClass Hackathon UI"],
+  },
 };
-const ZOOM = { Artify: 1.5, "Cathay Cineplex Digital Transformation": 1.5 };
+export const welcomeRoles = Object.keys(MENU);
+
+const ZOOM = { Infoguard: 1.5, Artify: 1.5, "Cathay Cineplex Digital Transformation": 1.5 };
 /* The kind of work each project shows (colour-coded, see DESIGN.md). Awards
    show only in the project's own card (`achievement` in projects.js). */
 const DISCIPLINE = {
   "AI Contract Review Platform": "ai",
   ClearPass: "ai",
+  "A/B Test Analyser": "ai",
+  "UAT Test Case Generator": "ai",
   MaritimeRiskCare: "ai",
   "AfterClass Hackathon UI": "design",
   Artify: "design",
   "Cathay Cineplex Digital Transformation": "design",
 };
-const tag = (p) => ({ ...p, discipline: DISCIPLINE[p.title] || "eng" });
-const serve = (table, extra) =>
-  Object.keys(table).map((title) =>
-    tag({
-      ...projects.find((p) => p.title === title),
-      ...table[title],
-      ...extra,
-    }),
-  );
+const all = projects.map((p) => ({
+  ...p,
+  kind: DISH[p.title],
+  zoom: ZOOM[p.title],
+  discipline: DISCIPLINE[p.title] || "eng",
+}));
+const named = (title) => all.find((p) => p.title === title);
 
-/* The three dishes in the box. */
-export const featured = serve(FEATURED, { featured: true });
-/* The side plates, left to right along the front of the table. */
-export const sides = serve(SIDES);
-/* Projects without a dish; listed only inside the Projects panel. */
-export const moreWork = projects
-  .filter((p) => !FEATURED[p.title] && !SIDES[p.title])
-  .map((p) => tag({ ...p, zoom: ZOOM[p.title] }));
+/* A role's table: `featured` in the box, `sides` on the plates, `moreWork` only
+   in the Projects list, and `all` of them in that order. Worked out once per
+   role, so a project is the same object every time. */
+const MENUS = Object.fromEntries(
+  Object.entries(MENU).map(([role, { box, plates }]) => {
+    const featured = Object.keys(box).map(named);
+    const sides = plates.map(named);
+    const moreWork = all.filter((p) => !featured.includes(p) && !sides.includes(p));
+    return [
+      role,
+      { featured, sides, moreWork, all: [...featured, ...sides, ...moreWork], shows: Object.values(box) },
+    ];
+  }),
+);
+export const menuFor = (role) => MENUS[role] || MENUS[welcomeRoles[0]];
 
 /* Skills are served as the two sauces. The Skills panel lists the groups in
    this order: the same order as ROLES, then data. */

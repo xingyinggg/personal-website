@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
+  X,
 } from "lucide-react";
 import qrcode from "qrcode-generator";
 import {
@@ -25,16 +26,22 @@ import {
   RESUME_URL,
   ROLES,
   experience,
-  featured,
-  moreWork,
+  menuFor,
   sauces,
-  sides,
   skills,
   tasks,
+  welcomeRoles,
 } from "./data/site";
 import { play, say, setSound, soundOn } from "./sound";
 import { ORBIT, OrbitNav } from "./orbit";
 import profileImg from "./assets/me.png";
+import plateBeans from "./assets/plates/beans.webp";
+import plateCabbage from "./assets/plates/cabbage.webp";
+import plateChicken from "./assets/plates/chicken.webp";
+import plateCurry from "./assets/plates/curry.webp";
+import plateSweetsour from "./assets/plates/sweetsour.webp";
+import plateTofu from "./assets/plates/tofu.webp";
+import plateTomatoegg from "./assets/plates/tomatoegg.webp";
 
 const BoxScene = lazy(() => import("./components/BoxScene"));
 
@@ -54,12 +61,108 @@ const SIGN_KEY = "xy-how-to-order";
 const NAME = {
   ...Object.fromEntries(SECTIONS.map((s) => [s.id, s.name])),
   projects: "Projects",
-  ...Object.fromEntries(featured.map((p, i) => [`dish-${i}`, p.title])),
 };
-const stopName = (i) => {
-  const id = ORBIT[((i % ORBIT.length) + ORBIT.length) % ORBIT.length];
-  return id ? NAME[id] : "Overview";
+
+/* The welcome shows by itself until it has been closed once on this device. */
+const WELCOME_KEY = "xy-welcomed";
+const ROLE_KEY = "xy-role";
+/* pictures of the dishes, by kind: one for every kind that is served in a box */
+const PLATES = {
+  cabbage: plateCabbage,
+  curry: plateCurry,
+  eggtofu: plateTofu,
+  frenchbean: plateBeans,
+  friedchicken: plateChicken,
+  sweetsour: plateSweetsour,
+  tomatoegg: plateTomatoegg,
 };
+
+/* The welcome: pick a role, and the three projects that fit it best go in the
+   box: here, and in the real one on the table. A native modal dialog, so the
+   page behind is out of reach, and Esc closes it. */
+function Welcome({ role, onRole, boxOpen, onOpenBox, onClose }) {
+  const ref = useRef(null);
+  const { featured, shows } = menuFor(role);
+
+  useEffect(() => {
+    if (ref.current.open) return;
+    ref.current.showModal();
+    ref.current.focus(); // start on the message, not on its first button
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      tabIndex={-1}
+      aria-labelledby="welcome-title"
+      className="welcome"
+      onClose={onClose}
+      // a press on the backdrop lands on the dialog itself
+      onClick={(e) => e.target === ref.current && ref.current.close()}
+    >
+      <div className="welcome-in">
+        <h2 id="welcome-title" className="sign welcome-title">
+          Welcome to Xing Ying's personal website
+        </h2>
+        <p className="welcome-say">
+          I work the way I order cai fan (mixed rice): different dishes for
+          different days, different skills for different problems. Pick a role to
+          see what goes in.
+        </p>
+        <div className="welcome-roles" role="group" aria-label="Role">
+          {welcomeRoles.map((r) => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={r === role}
+              onClick={() => onRole(r)}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+        <div className="welcome-box">
+          <ul
+            className="welcome-cells"
+            aria-label="In the box"
+            aria-live="polite"
+          >
+            {featured.map((p, i) => (
+              <li key={p.title} className="welcome-dish">
+                <img src={PLATES[p.kind]} alt="" />
+                <span>
+                  <b>{p.title}</b>
+                  <span className="tick">{shows[i]}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="welcome-fine">
+            The food is a metaphor. The projects and experience are real.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn welcome-go"
+          onClick={() => {
+            ref.current.close();
+            if (!boxOpen) onOpenBox();
+          }}
+        >
+          {boxOpen ? "Back to the table" : "Open the box"}
+        </button>
+        <button
+          type="button"
+          aria-label="Close"
+          className="welcome-x"
+          onClick={() => ref.current.close()}
+        >
+          <X className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
+        </button>
+      </div>
+    </dialog>
+  );
+}
 
 /* The stall's "how to order" sign: how to get round, ticked off step by step.
    Mouse and touch each get their own words; CSS shows the right set. */
@@ -207,11 +310,6 @@ function ownsScroll(el, dx, dy) {
     : box.scrollWidth > box.clientWidth + 1;
 }
 
-/* Every project, in list order: the three featured (in the box), the side
-   plates, then the work that has no dish. */
-const ALL = [...featured, ...sides, ...moreWork];
-const indexOf = (p) => ALL.indexOf(p);
-
 /* The three kinds of work, matching the three roles on her card. */
 const DISCIPLINE = {
   ai: ["AI & Data", "var(--grape)"],
@@ -282,7 +380,7 @@ function Shot({ p }) {
     return (
       <div className="aspect-[16/10] rounded-[10px] bg-styrofoam grid place-items-center text-center px-3">
         <span className="text-[14px] text-ink-soft">
-          Screenshot coming soon
+          {p.internal ? "Internal tool: screenshots are private" : "Screenshot coming soon"}
         </span>
       </div>
     );
@@ -351,12 +449,17 @@ function About({ reduced }) {
 
 function ProjectLinks({ p }) {
   const links = [
+    [p.playUrl, "Play it"],
     [p.githubUrl, "GitHub"],
     [p.demoVideo, "Demo"],
     [p.figmaUrl, "Figma"],
   ].filter(([url]) => url);
   if (!links.length)
-    return <p className="text-[14px] text-ink-soft">Links coming soon</p>;
+    return (
+      <p className="text-[14px] text-ink-soft">
+        {p.internal ? "Internal tool: no public link" : "Links coming soon"}
+      </p>
+    );
   return (
     <p className="flex flex-col gap-2 text-[16px] font-semibold">
       {links.map(([url, name]) => (
@@ -381,6 +484,7 @@ function ProjectDetail({ p, children }) {
         <p className="swatch tick mt-3" style={{ "--c": priceColour(p) }}>
           {DISCIPLINE[p.discipline][0]}, {p.category}
         </p>
+        {p.status && <p className="label mt-2 text-ink-soft">{p.status}</p>}
         {p.achievement && (
           <p className="mt-2">
             <span className="award">{p.achievement}</span>
@@ -413,7 +517,8 @@ const roundButton =
   "grid place-items-center w-11 h-11 rounded-full hover:bg-ink hover:text-styrofoam transition-colors duration-300";
 
 /* The Projects stop: every project as a list, or one of them opened from it. */
-function Projects({ open, setOpen, onFeatured }) {
+function Projects({ menu, open, setOpen, onFeatured }) {
+  const { featured, sides, moreWork, all: ALL } = menu;
   const [only, setOnly] = useState(null); // a discipline to show, or null for all
   const p = open == null ? null : ALL[open];
   if (p)
@@ -494,9 +599,9 @@ function Projects({ open, setOpen, onFeatured }) {
                   type="button"
                   // a featured project has its own stop in the box; the rest open here
                   onClick={() =>
-                    x.featured
+                    featured.includes(x)
                       ? onFeatured(featured.indexOf(x))
-                      : setOpen(indexOf(x))
+                      : setOpen(ALL.indexOf(x))
                   }
                   className="group w-full flex items-center gap-3 px-2 py-2.5 text-left rounded-[10px] hover:bg-styrofoam transition-colors duration-300"
                 >
@@ -837,7 +942,37 @@ function Connect() {
 
 export default function Portfolio() {
   const reduced = useReducedMotion();
+  /* the role picked in the welcome decides what is served: see MENU in site.js */
+  const [role, setRole] = useState(() => {
+    try {
+      const was = localStorage.getItem(ROLE_KEY);
+      return welcomeRoles.includes(was) ? was : welcomeRoles[0];
+    } catch (e) {
+      return welcomeRoles[0];
+    }
+  });
+  const menu = menuFor(role);
+  const { featured, sides, all: ALL } = menu;
+  const nameOf = (id) =>
+    !id
+      ? "Overview"
+      : id.startsWith("dish-")
+        ? featured[Number(id.slice(5))].title
+        : NAME[id];
+  const stopName = (i) =>
+    nameOf(ORBIT[((i % ORBIT.length) + ORBIT.length) % ORBIT.length]);
   const [open, setOpen] = useState(null); // index into ALL, opened at the Projects stop
+  const pickRole = (r) => {
+    if (r === role) return;
+    setRole(r);
+    setOpen(null); // the list is in another order now
+    play("tap");
+    try {
+      localStorage.setItem(ROLE_KEY, r);
+    } catch (e) {
+      /* private mode: the role lasts until the page is closed */
+    }
+  };
   const [sound, setSoundState] = useState(soundOn);
   const [no3d, setNo3d] = useState(false);
   const tags = useRef({});
@@ -896,12 +1031,12 @@ export default function Portfolio() {
   const pickSide = useCallback(
     (i) => {
       setPicked(true);
-      setOpen(indexOf(sides[i]));
+      setOpen(ALL.indexOf(sides[i]));
       play("tap");
       say(voice.current++ % 2 ? "nage" : "zhege");
       fly("projects");
     },
-    [fly],
+    [fly, ALL, sides],
   );
 
   /* a ticket in the Skills shortlist: a project opens at its dish or in the
@@ -913,11 +1048,11 @@ export default function Portfolio() {
   const openWork = useCallback(
     (name) => {
       const p = ALL.find((x) => x.title === name);
-      if (p?.featured) return pickDish(featured.indexOf(p));
+      if (featured.includes(p)) return pickDish(featured.indexOf(p));
       setPicked(true);
       play("tap");
       if (p) {
-        setOpen(indexOf(p));
+        setOpen(ALL.indexOf(p));
         return fly("projects");
       }
       const j = experience.findIndex((e) => e.org === name);
@@ -926,7 +1061,7 @@ export default function Portfolio() {
         fly("experience");
       }
     },
-    [fly, pickDish],
+    [fly, pickDish, ALL, featured],
   );
 
   const [sauce, setSauce] = useState({ curry: false, sambal: false });
@@ -966,6 +1101,25 @@ export default function Portfolio() {
     fly(null);
   }, [fly]);
 
+  /* The welcome comes first; while it is up, keys, wheel and swipes are its own. */
+  const [welcome, setWelcome] = useState(() => {
+    try {
+      return !localStorage.getItem(WELCOME_KEY);
+    } catch (e) {
+      return true;
+    }
+  });
+  const welcomeRef = useRef(welcome);
+  welcomeRef.current = welcome;
+  const closeWelcome = useCallback(() => {
+    setWelcome(false);
+    try {
+      localStorage.setItem(WELCOME_KEY, "1");
+    } catch (e) {
+      /* private mode: it shows again next time */
+    }
+  }, []);
+
   /* ── moving round: ← → (or A D), the wheel, and swipes; Esc goes back to the overview ── */
   const [lit, setLit] = useState(null); // the tag that has keyboard focus: its part of the scene lifts
   /* The How to order sign: "up" on the overview until it has done its job,
@@ -1003,6 +1157,7 @@ export default function Portfolio() {
 
   useEffect(() => {
     const onKey = (e) => {
+      if (welcomeRef.current) return;
       if (e.key === "Escape") {
         if (!focus && document.activeElement?.closest?.(".pin"))
           document.activeElement.blur();
@@ -1038,7 +1193,7 @@ export default function Portfolio() {
     let idle = null;
     let owned = false; // this gesture belongs to the card
     const wheel = (e) => {
-      if (e.ctrlKey) return; // pinch zoom
+      if (e.ctrlKey || welcomeRef.current) return; // pinch zoom, or the welcome is up
       const unit =
         e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
       const dx = e.deltaX * unit;
@@ -1064,7 +1219,11 @@ export default function Portfolio() {
     let t = null;
     const start = (e) => {
       t = null;
-      if (e.touches.length !== 1 || e.target.closest?.("[data-own-scroll]"))
+      if (
+        welcomeRef.current ||
+        e.touches.length !== 1 ||
+        e.target.closest?.("[data-own-scroll]")
+      )
         return;
       const p = e.touches[0];
       t = {
@@ -1171,12 +1330,13 @@ export default function Portfolio() {
   const away = onOverview ? "" : "is-away";
   // the sign is up on the overview (box shut or open); away from it only when asked for
   const atTable = at === 0 || at === -2;
-  const signShown = !no3d && (sign === "popped" || (sign === "up" && atTable));
+  const signShown =
+    !no3d && !welcome && (sign === "popped" || (sign === "up" && atTable));
   // the scene's labels keep clear of the sign: lay them out again when it comes or goes
   useEffect(() => {
     const id = requestAnimationFrame(() => nav.wake());
     return () => cancelAnimationFrame(id);
-  }, [signShown, sign, nav]);
+  }, [signShown, sign, role, nav]);
 
   return (
     <div
@@ -1360,7 +1520,7 @@ export default function Portfolio() {
                           <span className="stop-count">
                             {here} / {total}
                           </span>
-                          <span className="stop-name">{NAME[id]}</span>
+                          <span className="stop-name">{nameOf(id)}</span>
                         </>
                       ) : (
                         <span className="stop-name">Overview</span>
@@ -1387,8 +1547,8 @@ export default function Portfolio() {
                     <button
                       type="button"
                       onClick={() => goStop(sid)}
-                      aria-label={sid ? NAME[sid] : "Overview"}
-                      title={sid ? NAME[sid] : "Overview"}
+                      aria-label={nameOf(sid)}
+                      title={nameOf(sid)}
                       aria-current={i === here ? "step" : undefined}
                       className={sid?.startsWith("dish-") ? "is-featured" : ""}
                       style={
@@ -1431,6 +1591,7 @@ export default function Portfolio() {
             )}
             {focus === "projects" && (
               <Projects
+                menu={menu}
                 open={open}
                 setOpen={openProject}
                 onFeatured={(i) => pickDish(i)}
@@ -1452,6 +1613,16 @@ export default function Portfolio() {
         >
           Scroll or <kbd>→</kbd> to carry on
         </p>
+      )}
+
+      {welcome && (
+        <Welcome
+          role={role}
+          onRole={pickRole}
+          boxOpen={opened}
+          onOpenBox={openBox}
+          onClose={closeWelcome}
+        />
       )}
 
       {/* how to get round: the stall's numbered sign */}
@@ -1492,6 +1663,15 @@ export default function Portfolio() {
             How to order
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => setWelcome(true)}
+          // on a phone the How to order strip sits right under this row, so the
+          // row must not wrap: the reset takes this tag's place
+          className={`tag tag-light ${signShown && changed ? "max-md:hidden" : ""}`}
+        >
+          Why cai fan?
+        </button>
         {changed && (
           <button type="button" onClick={resetBox} className="tag tag-light">
             <RotateCcw className="w-4 h-4" aria-hidden="true" /> Reset the box

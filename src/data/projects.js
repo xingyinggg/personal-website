@@ -8,8 +8,46 @@ import cathayImg from "../assets/cathay.png";
 import heartSyncImg from "../assets/heartsync.png";
 import maritimeRiskCareImg from "../assets/maritimeriskcare.png";
 import taskAllinOneImg from "../assets/taskallinone.png";
+import littleIslandImg from "../assets/littleisland.webp";
+import portfolioImg from "../assets/portfolio.webp";
 
 const projects = [
+  {
+    // `internal`: company work with nothing public to link to or show.
+    title: "A/B Test Analyser",
+    category: "Shopee Internal Tool",
+    internal: true,
+    description:
+      "An AI tool that turns uploaded A/B test data and a few answers into a full rollout analysis with insights. Product managers used to do this by hand with pivot tables in 1 to 2 hours; it now takes about 2 minutes. Completed and integrated with the company's internal tools.",
+    tech: ["Claude Skills", "MCP", "A/B Testing"],
+  },
+  {
+    title: "UAT Test Case Generator",
+    category: "Shopee Internal Tool",
+    internal: true,
+    description:
+      "An AI tool that turns a product requirements document and a few details into UAT test cases, with Figma screenshots of the expected behaviour. Writing them took 1 to 2 hours; it now takes about 2 minutes. Completed and integrated with the company's internal tools.",
+    tech: ["Claude Skills", "MCP", "Figma"],
+  },
+  {
+    title: "Little Island",
+    category: "Game",
+    status: "In progress",
+    description:
+      "A cosy island game for short daily sessions on a phone or laptop: harvest wood, complete daily quests, decorate, expand the land and welcome animals.",
+    image: littleIslandImg,
+    tech: ["React", "TypeScript", "Three.js", "Zustand", "Vite"],
+    playUrl: "https://little-island-swart.vercel.app",
+  },
+  {
+    title: "Portfolio Website",
+    category: "Web App",
+    description:
+      "This website, designed and built as one interactive 3D scene that works with a mouse, a keyboard or touch.",
+    image: portfolioImg,
+    tech: ["React", "Three.js", "React Three Fiber", "Tailwind CSS"],
+    githubUrl: "https://github.com/xingyinggg/lauxingying",
+  },
   {
     // Drafted from the resume (Final Year Project). No screenshot or link yet.
     title: "AI Contract Review Platform",
