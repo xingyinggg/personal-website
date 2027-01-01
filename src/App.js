@@ -457,7 +457,11 @@ function ProjectLinks({ p }) {
   if (!links.length)
     return (
       <p className="text-[14px] text-ink-soft">
-        {p.internal ? "Internal tool: no public link" : "Links coming soon"}
+        {p.internal
+          ? "Internal tool: no public link"
+          : p.noLink
+            ? "Private project: no public link"
+            : "Links coming soon"}
       </p>
     );
   return (
@@ -746,7 +750,9 @@ function Skills({ onWork }) {
 /* Experience: the jobs as a stack of name cards, like the one in the lid. The
    top card follows a drag either way, with the next card rising under it, and
    is thrown off that side when let go far enough; a click or → throws it right,
-   ← brings the last one back, and the index row brings any job to the top. */
+   ← brings the last one back, and the index row brings any job to the top. The
+   arrows need no click first; past the last job or the first they move on round
+   the table. */
 const DECK_TILT = [0, -1.6, 1.4, -1.2];
 const tiltAt = (x) => {
   const a = Math.floor(x);
@@ -772,6 +778,29 @@ function Experience({ start = 0 }) {
       setFlung(0);
     }, 240);
   };
+
+  // the newest deal, for the key listener below, which is added only once
+  const keys = useRef();
+  keys.current = (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (document.querySelector("dialog[open]")) return;
+    const k = e.key.toLowerCase();
+    const dir =
+      k === "arrowright" || k === "d" ? 1 : k === "arrowleft" || k === "a" ? -1 : 0;
+    if (!dir) return;
+    const atEnd = dir > 0 ? top === n - 1 : top === 0;
+    // at either end the page takes the key and moves the camera on, but not for
+    // a key held down, which would run straight past the cards
+    if (atEnd && !flung && !e.repeat) return;
+    e.preventDefault();
+    if (!atEnd) deal(dir);
+  };
+  useEffect(() => {
+    // capture: before the page's own arrow keys, which skip a key already used
+    const onKey = (e) => keys.current(e);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
 
   const grip = {
     onPointerDown: (e) => {
@@ -806,13 +835,6 @@ function Experience({ start = 0 }) {
         role="group"
         aria-roledescription="stack of cards"
         aria-label="Jobs. The left and right arrow keys go through them."
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-            e.preventDefault();
-            e.stopPropagation(); // here the arrows deal cards, not move the camera
-            deal(e.key === "ArrowRight" ? 1 : -1);
-          }
-        }}
       >
         {experience.map((e, i) => {
           const pos = (i - top + n) % n;

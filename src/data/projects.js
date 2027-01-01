@@ -10,6 +10,7 @@ import maritimeRiskCareImg from "../assets/maritimeriskcare.png";
 import taskAllinOneImg from "../assets/taskallinone.png";
 import littleIslandImg from "../assets/littleisland.webp";
 import portfolioImg from "../assets/portfolio.webp";
+import aithenaImg from "../assets/aithena.png";
 
 const projects = [
   {
@@ -18,7 +19,7 @@ const projects = [
     category: "Shopee Internal Tool",
     internal: true,
     description:
-      "An AI tool that turns uploaded A/B test data and a few answers into a full rollout analysis with insights. Product managers used to do this by hand with pivot tables in 1 to 2 hours; it now takes about 2 minutes. Completed and integrated with the company's internal tools.",
+      "An AI tool that turns uploaded A/B test data into a full rollout analysis with insights. Product managers used to do this by hand with pivot tables in 1 to 2 hours, and now it takes about 2 minutes. Completed and integrated with the company's internal tools.",
     tech: ["Claude Skills", "MCP", "A/B Testing"],
   },
   {
@@ -26,7 +27,7 @@ const projects = [
     category: "Shopee Internal Tool",
     internal: true,
     description:
-      "An AI tool that turns a product requirements document and a few details into UAT test cases, with Figma screenshots of the expected behaviour. Writing them took 1 to 2 hours; it now takes about 2 minutes. Completed and integrated with the company's internal tools.",
+      "An AI tool that turns a Product Requirements Document (PRD) into UAT test cases, with Figma screenshots of the expected behaviour. Previously, writing them took 1 to 2 hours and it now takes about 2 minutes. Completed and integrated with the company's internal tools.",
     tech: ["Claude Skills", "MCP", "Figma"],
   },
   {
@@ -49,12 +50,13 @@ const projects = [
     githubUrl: "https://github.com/xingyinggg/lauxingying",
   },
   {
-    // Drafted from the resume (Final Year Project). No screenshot or link yet.
     title: "AI Contract Review Platform",
     category: "Final Year Project",
     sponsor: "AITHENA",
     description:
       "An AI-powered contract review platform with document ingestion, OCR, classification and structured clause extraction, combining rule-based validation with LLM analysis and masking PII before external LLM calls.",
+    image: aithenaImg,
+    noLink: true, // private: there will never be a public link
     tech: [
       "React",
       "TypeScript",

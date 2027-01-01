@@ -1,7 +1,7 @@
 import projects from "./projects";
 
 export const RESUME_URL =
-  "https://drive.google.com/file/d/1rwB04lMOs_L3CRjn29yunLOj_LMY152E/view?usp=sharing";
+  "https://drive.google.com/file/d/1awpioMBblCSWF7OHpqmNwkgnatkIqrGD/view?usp=sharing";
 export const EMAIL = "lauxingying@gmail.com";
 export const LINKEDIN = "https://www.linkedin.com/in/lauxingying";
 export const GITHUB = "https://github.com/xingyinggg";
@@ -68,32 +68,75 @@ const TASK_LIST = [
   {
     name: "Shape a product",
     kind: "design",
-    skills: ["Product Strategy", "Roadmapping", "Requirements Gathering", "KPI & Product Metrics", "Figma"],
+    skills: [
+      "Product Strategy",
+      "Roadmapping",
+      "Requirements Gathering",
+      "KPI & Product Metrics",
+      "Figma",
+    ],
     work: ["Shopee", "AfterClass Hackathon UI"],
   },
   {
     name: "Run experiments",
     kind: "design",
-    skills: ["A/B Testing", "KPI & Product Metrics", "SQL", "Data Visualisation"],
+    skills: [
+      "A/B Testing",
+      "KPI & Product Metrics",
+      "SQL",
+      "Data Visualisation",
+    ],
     work: ["Shopee", "A/B Test Analyser"],
   },
   {
     name: "Make sense of data",
     kind: "ai",
-    skills: ["SQL", "Pandas", "Exploratory Data Analysis", "Data Visualisation", "Tableau", "Machine Learning (scikit-learn)"],
+    skills: [
+      "SQL",
+      "Pandas",
+      "Exploratory Data Analysis",
+      "Data Visualisation",
+      "Tableau",
+      "Machine Learning (scikit-learn)",
+    ],
     work: ["MaritimeRiskCare"],
   },
   {
     name: "Add AI to a product",
     kind: "ai",
-    skills: ["LLM Integration", "OCR & Document Extraction", "Computer Vision (OpenCV)", "Python", "AI Coding Tools (Claude Code, Codex)"],
-    work: ["AI Contract Review Platform", "UAT Test Case Generator", "A/B Test Analyser", "ClearPass"],
+    skills: [
+      "LLM Integration",
+      "OCR & Document Extraction",
+      "Computer Vision (OpenCV)",
+      "Python",
+      "AI Coding Tools (Claude Code, Codex)",
+    ],
+    work: [
+      "AI Contract Review Platform",
+      "UAT Test Case Generator",
+      "A/B Test Analyser",
+      "ClearPass",
+    ],
   },
   {
     name: "Build an app",
     kind: "eng",
-    skills: ["JavaScript", "TypeScript", "React", "Next.js", "React Native", "Node.js/Express", "PostgreSQL"],
-    work: ["MindFlex Education", "TaskAllinOne", "Little Island", "HeartSync", "Infoguard"],
+    skills: [
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "React Native",
+      "Node.js/Express",
+      "PostgreSQL",
+    ],
+    work: [
+      "MindFlex Education",
+      "TaskAllinOne",
+      "Little Island",
+      "HeartSync",
+      "Infoguard",
+    ],
   },
   {
     name: "Ship it",
@@ -164,7 +207,14 @@ const MENU = {
       "UAT Test Case Generator": "Requirements and testing",
       "AfterClass Hackathon UI": "Product design",
     },
-    plates: ["Infoguard", "AI Contract Review Platform", "Little Island", "TaskAllinOne", "ClearPass", "HeartSync"],
+    plates: [
+      "Infoguard",
+      "AI Contract Review Platform",
+      "Little Island",
+      "TaskAllinOne",
+      "ClearPass",
+      "HeartSync",
+    ],
   },
   "AI Engineer": {
     box: {
@@ -172,7 +222,14 @@ const MENU = {
       "UAT Test Case Generator": "AI automation",
       MaritimeRiskCare: "Data mining",
     },
-    plates: ["A/B Test Analyser", "Infoguard", "TaskAllinOne", "HeartSync", "ClearPass", "AfterClass Hackathon UI"],
+    plates: [
+      "A/B Test Analyser",
+      "Infoguard",
+      "TaskAllinOne",
+      "HeartSync",
+      "ClearPass",
+      "AfterClass Hackathon UI",
+    ],
   },
   "Software Engineer": {
     box: {
@@ -180,12 +237,23 @@ const MENU = {
       "Portfolio Website": "Interactive front end",
       TaskAllinOne: "Full-stack",
     },
-    plates: ["AI Contract Review Platform", "CloudPantry", "MakanSimi", "HeartSync", "ClearPass", "AfterClass Hackathon UI"],
+    plates: [
+      "AI Contract Review Platform",
+      "CloudPantry",
+      "MakanSimi",
+      "HeartSync",
+      "ClearPass",
+      "AfterClass Hackathon UI",
+    ],
   },
 };
 export const welcomeRoles = Object.keys(MENU);
 
-const ZOOM = { Infoguard: 1.5, Artify: 1.5, "Cathay Cineplex Digital Transformation": 1.5 };
+const ZOOM = {
+  Infoguard: 1.5,
+  Artify: 1.5,
+  "Cathay Cineplex Digital Transformation": 1.5,
+};
 /* The kind of work each project shows (colour-coded, see DESIGN.md). Awards
    show only in the project's own card (`achievement` in projects.js). */
 const DISCIPLINE = {
@@ -213,10 +281,18 @@ const MENUS = Object.fromEntries(
   Object.entries(MENU).map(([role, { box, plates }]) => {
     const featured = Object.keys(box).map(named);
     const sides = plates.map(named);
-    const moreWork = all.filter((p) => !featured.includes(p) && !sides.includes(p));
+    const moreWork = all.filter(
+      (p) => !featured.includes(p) && !sides.includes(p),
+    );
     return [
       role,
-      { featured, sides, moreWork, all: [...featured, ...sides, ...moreWork], shows: Object.values(box) },
+      {
+        featured,
+        sides,
+        moreWork,
+        all: [...featured, ...sides, ...moreWork],
+        shows: Object.values(box),
+      },
     ];
   }),
 );
