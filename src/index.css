@@ -181,6 +181,13 @@ h3 {
     .compartments {
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
+    .compartments.is-single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* a picture or links alone beside the text: as tall as it needs, not stretched */
+    .compartments > .cell:nth-child(2):last-child {
+      align-self: start;
+    }
     .cell-big {
       grid-row: span 2;
     }
@@ -1231,6 +1238,33 @@ button.price.price-primary:hover {
   overflow-x: hidden; /* a dealt name card flies off the side */
   padding-right: 14px;
   scrollbar-gutter: stable;
+}
+
+/* Closes the card, back to the overview. It stays put while the card scrolls
+   under it, so it has its own ground; the title leaves room for it. */
+.card-x {
+  position: absolute;
+  z-index: 10;
+  top: 12px;
+  right: 24px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: var(--styrofoam);
+  color: var(--ink);
+  transition: background-color 0.3s, color 0.3s;
+}
+.card-x:hover {
+  background: var(--ink);
+  color: var(--styrofoam);
+}
+.card-x:focus-visible {
+  outline-offset: -3px;
+}
+.card-scroll h2 {
+  padding-right: 48px;
 }
 
 @media (prefers-reduced-motion: reduce) {

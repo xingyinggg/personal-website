@@ -376,14 +376,6 @@ function Arrow() {
 
 /* Screenshot tile. `zoom` enlarges narrow phone screens set in a wide frame. */
 function Shot({ p }) {
-  if (!p.image)
-    return (
-      <div className="aspect-[16/10] rounded-[10px] bg-styrofoam grid place-items-center text-center px-3">
-        <span className="text-[14px] text-ink-soft">
-          {p.internal ? "Internal tool: screenshots are private" : "Screenshot coming soon"}
-        </span>
-      </div>
-    );
   return (
     <div className="overflow-hidden rounded-[10px] bg-white aspect-[16/10]">
       <img
@@ -447,23 +439,14 @@ function About({ reduced }) {
   );
 }
 
-function ProjectLinks({ p }) {
-  const links = [
+const linksOf = (p) =>
+  [
     [p.playUrl, "Play it"],
     [p.githubUrl, "GitHub"],
     [p.demoVideo, "Demo"],
     [p.figmaUrl, "Figma"],
   ].filter(([url]) => url);
-  if (!links.length)
-    return (
-      <p className="text-[14px] text-ink-soft">
-        {p.internal
-          ? "Internal tool: no public link"
-          : p.noLink
-            ? "Private project: no public link"
-            : "Links coming soon"}
-      </p>
-    );
+function ProjectLinks({ links }) {
   return (
     <p className="flex flex-col gap-2 text-[16px] font-semibold">
       {links.map(([url, name]) => (
@@ -481,6 +464,9 @@ function ProjectLinks({ p }) {
 
 /* One project, in full. */
 function ProjectDetail({ p, children }) {
+  // only what the project has: no picture or no link means no box for it
+  const links = linksOf(p);
+  const small = (p.image ? 1 : 0) + (links.length ? 1 : 0);
   return (
     <div key={p.title} className="arrive-now">
       <header className="mb-5">
@@ -498,19 +484,23 @@ function ProjectDetail({ p, children }) {
           <p className="label mt-2 text-ink-soft">Sponsor: {p.sponsor}</p>
         )}
       </header>
-      <div className="compartments">
-        <div className="cell cell-big">
+      <div className={`compartments ${small ? "" : "is-single"}`}>
+        <div className={`cell ${small === 2 ? "cell-big" : ""}`}>
           <p className="text-[16px] leading-[1.6]">{p.description}</p>
           <p className="mt-4 pt-4 rule-t text-[14px] leading-[1.5] text-ink-soft">
             {p.tech.join(", ")}
           </p>
         </div>
-        <div className="cell !p-2">
-          <Shot p={p} />
-        </div>
-        <div className="cell">
-          <ProjectLinks p={p} />
-        </div>
+        {p.image && (
+          <div className="cell !p-2">
+            <Shot p={p} />
+          </div>
+        )}
+        {links.length > 0 && (
+          <div className="cell">
+            <ProjectLinks links={links} />
+          </div>
+        )}
       </div>
       {children}
     </div>
@@ -1597,6 +1587,15 @@ export default function Portfolio() {
           aria-live="polite"
           className="arrive-now card card-shell absolute z-10 flex flex-col overflow-hidden inset-x-2 bottom-[90px] max-h-[54svh] md:inset-x-auto md:right-[var(--gutter)] md:top-[76px] md:bottom-auto md:max-h-[calc(100svh-100px)] md:w-[min(560px,42vw)]"
         >
+          <button
+            type="button"
+            onClick={back}
+            aria-label="Close"
+            title="Close"
+            className="card-x"
+          >
+            <X className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
+          </button>
           {/* the card is a fixed frame; this scrolls inside it, so the scrollbar sits within the card */}
           <div data-own-scroll className="card-scroll panel-scroll">
             {focus === "about" && <About reduced={reduced} />}

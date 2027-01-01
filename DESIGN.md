@@ -318,6 +318,8 @@ Content panels use the proportions of a classic three-compartment cai fan box: o
 - The gap between cells is the box wall: 12px (`wall`).
 - The panel's inner padding is 24px.
 - The large cell holds the main content (the description, the about statement). The two small cells hold supporting content (the screenshot and the links, or photos and a short fact).
+- Every section card has an × at its top right, which goes back to the overview, as Escape does. It stays in place while the card scrolls.
+- A project card shows only the cells it has something for. With no screenshot or no link, that cell is left out, with no placeholder text; with neither, the description takes the full width.
 - Below 768px the grid becomes one column, large cell first.
 
 ### Spacing

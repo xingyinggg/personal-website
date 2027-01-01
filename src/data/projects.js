@@ -14,10 +14,8 @@ import aithenaImg from "../assets/aithena.png";
 
 const projects = [
   {
-    // `internal`: company work with nothing public to link to or show.
     title: "A/B Test Analyser",
     category: "Shopee Internal Tool",
-    internal: true,
     description:
       "An AI tool that turns uploaded A/B test data into a full rollout analysis with insights. Product managers used to do this by hand with pivot tables in 1 to 2 hours, and now it takes about 2 minutes. Completed and integrated with the company's internal tools.",
     tech: ["Claude Skills", "MCP", "A/B Testing"],
@@ -25,7 +23,6 @@ const projects = [
   {
     title: "UAT Test Case Generator",
     category: "Shopee Internal Tool",
-    internal: true,
     description:
       "An AI tool that turns a Product Requirements Document (PRD) into UAT test cases, with Figma screenshots of the expected behaviour. Previously, writing them took 1 to 2 hours and it now takes about 2 minutes. Completed and integrated with the company's internal tools.",
     tech: ["Claude Skills", "MCP", "Figma"],
@@ -56,7 +53,6 @@ const projects = [
     description:
       "An AI-powered contract review platform with document ingestion, OCR, classification and structured clause extraction, combining rule-based validation with LLM analysis and masking PII before external LLM calls.",
     image: aithenaImg,
-    noLink: true, // private: there will never be a public link
     tech: [
       "React",
       "TypeScript",
