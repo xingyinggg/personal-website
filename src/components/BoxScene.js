@@ -2,6 +2,8 @@ import { Component, createContext, useContext, useEffect, useLayoutEffect, useMe
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import qrcode from "qrcode-generator";
 import { EMAIL, LID_ROLE, LINKEDIN, ROLES, experience } from "../data/site";
 import { ORBIT } from "../orbit";
@@ -608,7 +610,7 @@ function mergeDish(parts) {
   return Object.entries(byMat).map(([mat, list]) => ({ mat, geo: mergeGeometries(list) }));
 }
 
-/* Rice: a full, heaped bed of loose grains, about 1,700 of them in one
+/* Rice: a full, heaped bed of loose grains, about 2,000 of them in one
    instanced mesh. They fill the box wall to wall, two layers deep, and show
    round the edges of the dishes and between them; none sit under a dish's
    middle, where they would only poke through the sauce. */
@@ -622,12 +624,12 @@ const RICE = (() => {
   const e = new THREE.Euler();
   const v = new THREE.Vector3();
   const sc = new THREE.Vector3();
-  for (let n = 0; n < 2600 && grains.length < 1700; n++) {
+  for (let n = 0; n < 2800 && grains.length < 2100; n++) {
     const x = (rnd() * 2 - 1) * hx;
     const z = (rnd() * 2 - 1) * hz;
     // heaped toward the middle, as a scoop of rice is
     const dome = (1 - (x / hx) ** 2 * 0.7) * (1 - (z / hz) ** 2 * 0.7);
-    const covered = SLOTS.some(({ pos, scale }) => ((x - pos[0]) / (0.36 * scale)) ** 2 + ((z - pos[2]) / (0.3 * scale)) ** 2 < 1);
+    const covered = SLOTS.some(({ pos, scale }) => ((x - pos[0]) / (0.29 * scale)) ** 2 + ((z - pos[2]) / (0.23 * scale)) ** 2 < 1);
     if (covered) continue;
     const y = FOOD_Y - 0.02 + dome * 0.16 + (grains.length % 2 ? 0.05 : 0) + rnd() * 0.03;
     v.set(x, y, z);
@@ -642,6 +644,7 @@ const GRAIN = new THREE.SphereGeometry(0.5, 8, 6);
 
 function RiceBed() {
   const ref = useRef();
+  const props = useProps();
   useLayoutEffect(() => {
     const mesh = ref.current;
     const c = new THREE.Color();
@@ -655,19 +658,104 @@ function RiceBed() {
     mesh.computeBoundingSphere();
   }, []);
   return (
-    <instancedMesh ref={ref} args={[GRAIN, undefined, RICE.length]} castShadow receiveShadow>
+    <instancedMesh ref={ref} args={[GRAIN, undefined, RICE.length]} geometry={props ? props.grain[0].geo : GRAIN} castShadow receiveShadow>
       <meshStandardMaterial color="#FFFFFF" roughness={0.55} />
     </instancedMesh>
   );
 }
 
+/* Dishes modelled in Blender (scripts and .blend files in /blender). Each loads
+   once; until it arrives, or if it can't, the dish built in code stands in. */
+const MODELS = new Set(["sweetsour", "cabbage", "tomatoegg", "curry", "friedchicken", "frenchbean", "eggplant", "steamedegg", "eggtofu"]);
+const MODEL_LOADS = {};
+/* Their surfaces, by the material name given in Blender. No clearcoat here: with
+   nothing around to reflect, it draws a black line round every glossy edge. */
+const MODEL_MAT = {
+  gloss: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3 }),
+  soft: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
+  egg: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }),
+  crisp: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }),
+  thin: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }),
+  foam: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, bumpMap: FOAM_BUMP, bumpScale: 1.4 }),
+  steel: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.36, metalness: 0.2 }),
+  sauce: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.16 }),
+  china: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3 }),
+  table: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }),
+  rice: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }),
+};
+const modelLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+/* Everything that isn't a dish comes in one file, each thing by its name in
+   blender/props.py: { box: [{ geo, material }], lid: […], … }. */
+let PROPS = null;
+let propsLoad = null;
+function useProps() {
+  const [props, setProps] = useState(PROPS);
+  useEffect(() => {
+    if (props) return undefined;
+    let here = true;
+    propsLoad =
+      propsLoad ||
+      modelLoader.loadAsync(`${process.env.PUBLIC_URL}/models/props.glb`).then(({ scene }) => {
+        PROPS = {};
+        scene.children.forEach((thing) => {
+          PROPS[thing.name] = [];
+          thing.traverse((o) => o.isMesh && PROPS[thing.name].push({ geo: o.geometry, material: MODEL_MAT[o.material.name] }));
+        });
+        return PROPS;
+      });
+    propsLoad.then(
+      (p) => here && setProps(p),
+      () => {}, // the shapes built in code stay
+    );
+    return () => {
+      here = false;
+    };
+  }, [props]);
+  return props;
+}
+
+/* One modelled thing. Its children are the version built in code, shown until the model is in. */
+function Part({ name, shadow = true, children = null, ...at }) {
+  const props = useProps();
+  if (!props) return children;
+  return (
+    <group {...at}>
+      {props[name].map(({ geo, material }) => (
+        <mesh key={geo.uuid} geometry={geo} material={material} castShadow={shadow} receiveShadow />
+      ))}
+    </group>
+  );
+}
+function loadModel(kind) {
+  return (MODEL_LOADS[kind] =
+    MODEL_LOADS[kind] ||
+    modelLoader.loadAsync(`${process.env.PUBLIC_URL}/models/${kind}.glb`).then(({ scene }) => {
+      const meshes = [];
+      scene.traverse((o) => o.isMesh && meshes.push({ geo: o.geometry, material: MODEL_MAT[o.material.name] || MODEL_MAT.gloss }));
+      if (meshes.length) DISH_CACHE[kind] = meshes;
+    }));
+}
+
 const DISH_CACHE = {};
 function Dish({ kind, ...props }) {
+  const [, arrived] = useState(null);
+  useEffect(() => {
+    if (!MODELS.has(kind)) return undefined;
+    let here = true;
+    loadModel(kind).then(
+      () => here && arrived(kind),
+      () => {}, // the coded dish stays
+    );
+    return () => {
+      here = false;
+    };
+  }, [kind]);
   const meshes = DISH_CACHE[kind] || (DISH_CACHE[kind] = mergeDish(buildDish(kind)));
   return (
     <group {...props}>
-      {meshes.map(({ mat, geo }) => (
-        <mesh key={mat} geometry={geo} material={DISH_MAT[mat]} castShadow receiveShadow />
+      {meshes.map(({ mat, geo, material }) => (
+        <mesh key={geo.uuid} geometry={geo} material={material || DISH_MAT[mat]} castShadow receiveShadow />
       ))}
     </group>
   );
@@ -960,9 +1048,11 @@ function Steam({ position }) {
   );
 }
 
-function Pot({ liquid }) {
+function Pot({ liquid, name }) {
   return (
     <>
+      <Part name="pot" />
+      <Part name={name} shadow={false}>
       <mesh geometry={GEO.cyl} position={[0, 0.38, 0]} scale={[1.5, 0.76, 1.5]} castShadow receiveShadow>
         <meshStandardMaterial color={C.steel} roughness={0.4} metalness={0.3} />
       </mesh>
@@ -975,6 +1065,7 @@ function Pot({ liquid }) {
       <mesh geometry={GEO.cyl} position={[0.42, 1.0, -0.1]} rotation={[0.2, 0, -0.75]} scale={[0.08, 1.1, 0.08]} castShadow>
         <meshStandardMaterial color={C.steelDark} roughness={0.4} metalness={0.3} />
       </mesh>
+      </Part>
     </>
   );
 }
@@ -1038,10 +1129,16 @@ function bagStrap() {
    lean-and-ripple whenever a gust passes. */
 function Bag({ reduced }) {
   const handles = useRef([]);
+  const props = useProps();
   const { geo, base, strap } = useMemo(() => {
-    const g = bagBody();
-    return { geo: g, base: Float32Array.from(g.attributes.position.array), strap: bagStrap() };
-  }, []);
+    const g = props ? props.bag[0].geo.clone() : bagBody();
+    const p = g.attributes.position;
+    const at = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) at.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3);
+    g.setAttribute("position", new THREE.BufferAttribute(at.slice(), 3));
+    // the modelled bag's handles are part of its skin
+    return { geo: g, base: at, strap: props ? null : bagStrap() };
+  }, [props]);
 
   useFrame((s) => {
     if (reduced) return;
@@ -1057,7 +1154,9 @@ function Bag({ reduced }) {
       const n = Math.sin(bx * 8 + t * 6.5) * Math.cos(by * 10 - t * 4.6 + bz * 7);
       const len = Math.hypot(bx, bz) || 1;
       const k = n * amp * (0.2 + hf);
-      p.setXYZ(i, bx + (bx / len) * k + gust * 0.26 * hf * hf, by, bz + (bz / len) * k);
+      const up = strap ? 0 : Math.max(0, by - 1.4); // the handles sway a little more than the sack
+      const sway = up * (Math.sin(t * 8 + (bx > 0 ? 1.7 : 0)) * 0.05 + gust * 0.15);
+      p.setXYZ(i, bx + (bx / len) * k + gust * 0.26 * hf * hf + sway, by, bz + (bz / len) * k);
     }
     p.needsUpdate = true;
     geo.computeVertexNormals();
@@ -1071,12 +1170,14 @@ function Bag({ reduced }) {
 
   const skin = (
     <meshStandardMaterial
+      key={strap ? "coded" : "model"}
       color="#F0432F"
       emissive="#D0301F"
       emissiveIntensity={0.22}
       roughness={0.12}
+      vertexColors={!strap}
       transparent
-      opacity={0.82}
+      opacity={strap ? 0.82 : 0.88}
       side={THREE.DoubleSide}
     />
   );
@@ -1086,10 +1187,12 @@ function Bag({ reduced }) {
         {skin}
       </mesh>
       {/* the gathered base */}
-      <mesh geometry={GEO.cyl} position={[0, 0.02, 0]} scale={[0.72, 0.04, 0.48]} castShadow>
-        {skin}
-      </mesh>
-      {[-0.62, 0.62].map((x, i) => (
+      {strap && (
+        <mesh geometry={GEO.cyl} position={[0, 0.02, 0]} scale={[0.72, 0.04, 0.48]} castShadow>
+          {skin}
+        </mesh>
+      )}
+      {strap && [-0.62, 0.62].map((x, i) => (
         <group key={x} ref={(h) => { handles.current[i] = h; }} position={[x, BAG_H + 0.3, 0]}>
           <mesh geometry={strap} castShadow>
             {skin}
@@ -1135,9 +1238,11 @@ function SidePlate({ i, dish, lit, onPick, onHover }) {
   const bowl = dish.kind === "steamedegg";
   return (
     <Pointable id={`side-${i}`} position={[PLATE_X[i], 0, PLATE_Z]} lift={0.12} lit={lit} onPick={onPick} onHover={onHover}>
-      <mesh geometry={bowl ? GEO.bowl : GEO.plate} castShadow receiveShadow>
-        <meshStandardMaterial color="#FFFFFF" roughness={0.35} />
-      </mesh>
+      <Part name={bowl ? "bowl" : "plate"}>
+        <mesh geometry={bowl ? GEO.bowl : GEO.plate} castShadow receiveShadow>
+          <meshStandardMaterial color="#FFFFFF" roughness={0.35} />
+        </mesh>
+      </Part>
       <Dish kind={dish.kind} position={[0, bowl ? 0.3 : 0.06, 0]} rotation={[0, i * 1.1, 0]} scale={bowl ? 0.9 : 1.08} />
     </Pointable>
   );
@@ -1148,7 +1253,293 @@ function Printed({ tex }) {
   return <meshStandardMaterial map={tex} emissiveMap={tex} emissive="#FFFFFF" emissiveIntensity={0.32} roughness={0.85} />;
 }
 
-function Box({ dishes, selected, packed, curry, sambal, reduced, onPick, onHover, lit }) {
+/* How high the food stands across the box, one map per dish, so the curry can lie
+   over whatever is being served. Softened, as gravy bridges the small gaps. */
+const MAP = { nx: 84, nz: 64, step: 0.05 };
+const RICE_TOP = FOOD_Y + 0.2;
+const mapCell = (x, z) => {
+  const i = Math.min(MAP.nx - 1, Math.max(0, Math.round(x / MAP.step + MAP.nx / 2)));
+  const j = Math.min(MAP.nz - 1, Math.max(0, Math.round(z / MAP.step + MAP.nz / 2)));
+  return j * MAP.nx + i;
+};
+function heightMap(kind, { pos, scale, turn }) {
+  const { nx, nz } = MAP;
+  let h = new Float32Array(nx * nz);
+  const cos = Math.cos(turn) * scale;
+  const sin = Math.sin(turn) * scale;
+  (DISH_CACHE[kind] || []).forEach(({ geo }) => {
+    const p = geo.attributes.position;
+    for (let v = 0; v < p.count; v++) {
+      const x = p.getX(v);
+      const z = p.getZ(v);
+      const c = mapCell(pos[0] + x * cos + z * sin, pos[2] - x * sin + z * cos);
+      h[c] = Math.max(h[c], pos[1] + p.getY(v) * scale);
+    }
+  });
+  // first fill between the vertices, then smooth
+  for (let pass = 0; pass < 3; pass++) {
+    const next = new Float32Array(h.length);
+    for (let j = 0; j < nz; j++)
+      for (let i = 0; i < nx; i++) {
+        let top = 0;
+        let sum = 0;
+        let n = 0;
+        for (let b = Math.max(0, j - 1); b <= Math.min(nz - 1, j + 1); b++)
+          for (let a = Math.max(0, i - 1); a <= Math.min(nx - 1, i + 1); a++) {
+            const k = h[b * nx + a];
+            top = Math.max(top, k);
+            sum += k;
+            n++;
+          }
+        next[j * nx + i] = pass < 1 ? top : sum / n;
+      }
+    h = next;
+  }
+  return h;
+}
+
+const CURRY_AT = [0.2, 0.3];
+const SAMBAL_AT = [1.38, 0.92];
+/* The ladle's zigzag over the box, matching the path in blender/props.py. */
+const PATH = [[-1.5, -0.62], [-1.15, 0.55], [-0.62, -0.5], [-0.2, 0.72], [0.25, -0.55], [0.62, 0.5], [1.05, -0.5], [1.3, 0.2]];
+const PATH_LEN = PATH.reduce((l, p, i) => [...l, i ? l[i - 1] + Math.hypot(p[0] - PATH[i - 1][0], p[1] - PATH[i - 1][1]) : 0], []);
+const PATH_END = PATH_LEN[PATH.length - 1];
+function pathAt(u) {
+  const d = clamp01(u) * PATH_END;
+  const i = Math.max(1, PATH_LEN.findIndex((l) => l >= d - 1e-6));
+  const k = (d - PATH_LEN[i - 1]) / (PATH_LEN[i] - PATH_LEN[i - 1]);
+  return [0, 1].map((c) => PATH[i - 1][c] + (PATH[i][c] - PATH[i - 1][c]) * k);
+}
+/* How far along the zigzag the point nearest to (x, z) is, 0 to 1. */
+function pathNear(x, z) {
+  let best = Infinity;
+  let u = 0;
+  for (let i = 1; i < PATH.length; i++) {
+    const [ax, az] = PATH[i - 1];
+    const dx = PATH[i][0] - ax;
+    const dz = PATH[i][1] - az;
+    const k = clamp01(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz));
+    const d = Math.hypot(x - ax - dx * k, z - az - dz * k);
+    if (d < best) {
+      best = d;
+      u = (PATH_LEN[i - 1] + (PATH_LEN[i] - PATH_LEN[i - 1]) * k) / PATH_END;
+    }
+  }
+  return u;
+}
+
+/* Serving a sauce, in seconds from the press: the tool lifts out of its pot,
+   swings over the box, serves, and goes back. */
+const SERVE = {
+  curry: { lift: 0.4, over: 1.05, done: 2.85, home: 3.75 },
+  sambal: { lift: 0.35, over: 0.95, done: 1.45, home: 2.3, land: 1.3 },
+};
+const smooth01 = (k) => THREE.MathUtils.smoothstep(k, 0, 1);
+
+const SPUDS = [[0.58, 0.42, 0.4], [-0.3, 0.52, 1.9], [0.25, -0.45, 3.1]];
+
+/* The curry once poured: a sheet from Blender laid over the food, appearing
+   along the ladle's path as it pours. It rides along when a dish under it lifts.
+   `lifts` is how far each dish is up right now. */
+function CurryOver({ dishes, on, lifts, serve }) {
+  const props = useProps();
+  const spuds = useRef([]);
+  const laid = useRef("");
+  const { geo, base, when } = useMemo(() => {
+    if (!props) return {};
+    const g = props.currypour[0].geo.clone();
+    const p = g.attributes.position;
+    const at = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++)
+      at.set(
+        [
+          // kept inside the walls
+          THREE.MathUtils.clamp(p.getX(i), -1.84 - CURRY_AT[0], 1.84 - CURRY_AT[0]),
+          p.getY(i),
+          THREE.MathUtils.clamp(p.getZ(i), -1.36 - CURRY_AT[1], 1.36 - CURRY_AT[1]),
+        ],
+        i * 3,
+      );
+    g.setAttribute("position", new THREE.BufferAttribute(at.slice(), 3));
+    return { geo: g, base: at, when: Float32Array.from({ length: p.count }, (_, i) => pathNear(at[i * 3], at[i * 3 + 2])) };
+  }, [props]);
+  const maps = useRef([]);
+  useFrame(() => {
+    if (!geo || !on) return;
+    const food = dishes.map((d) => `${d.kind}${DISH_CACHE[d.kind]?.[0].geo.uuid}`).join();
+    const u = serve.current.curry.u;
+    const now = food + lifts.current.map((l) => l.toFixed(3)).join() + u.toFixed(3);
+    if (now === laid.current) return;
+    if (!laid.current.startsWith(food)) maps.current = dishes.map((d, i) => heightMap(d.kind, SLOTS[i]));
+    laid.current = now;
+    const top = (x, z) => {
+      const c = mapCell(x + CURRY_AT[0], z + CURRY_AT[1]);
+      return maps.current.reduce((y, m, i) => (m[c] ? Math.max(y, m[c] + lifts.current[i]) : y), RICE_TOP) - FOOD_Y;
+    };
+    serve.current.top = top;
+    const out = (w) => smooth01((u * 1.08 - w) / 0.08); // 0 before the ladle gets there, 1 once it has
+    const p = geo.attributes.position;
+    // what hasn't been poured yet waits out of sight, inside the food
+    for (let i = 0; i < p.count; i++) p.setY(i, base[i * 3 + 1] + top(base[i * 3], base[i * 3 + 2]) - (1 - out(when[i])) * 0.28);
+    p.needsUpdate = true;
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+    SPUDS.forEach(([x, z], i) => {
+      const g = spuds.current[i];
+      if (!g) return;
+      const k = out(pathNear(x, z));
+      g.visible = k > 0;
+      g.scale.setScalar(Math.max(0.001, k));
+      g.position.y = top(x, z) + 0.1 + (1 - k) * 0.3;
+    });
+  });
+  if (!geo) return null;
+  return (
+    <>
+      <mesh geometry={geo} material={MODEL_MAT.sauce} receiveShadow />
+      {SPUDS.map(([x, z, turn], i) => (
+        <group key={turn} ref={(g) => { spuds.current[i] = g; }} position={[x, 0, z]} rotation={[0, turn, 0]}>
+          <Part name="spud" />
+        </group>
+      ))}
+    </>
+  );
+}
+
+/* Where a tool's pot-side position is for a point in the world. */
+const fromPot = (pot, k, [x, y, z]) => new THREE.Vector3((x - pot[0]) / k, (y - pot[1]) / k, (z - pot[2]) / k);
+
+/* Moves a serving tool through its trip. `at(t)` says where its bowl is over the
+   box and how far it is tipped; before and after, it is on its way from or to `rest`. */
+function useTrip(tool, serve, id, rest, turn, at) {
+  const pose = useRef({ p: rest.clone(), yaw: 0, tip: 0 });
+  useFrame((s, dt) => {
+    if (!tool.current) return;
+    const { lift, over, done, home } = SERVE[id];
+    const { t } = serve.current[id];
+    const goal = { p: rest.clone(), yaw: 0, tip: 0 };
+    if (t >= 0 && t < home) {
+      const back = t > done;
+      const there = at(back ? done : Math.max(t, over));
+      const up = rest.clone().setY(rest.y + 1.15);
+      const swing = back ? 1 - smooth01((t - done) / (home - done - 0.3)) : smooth01((t - lift) / (over - lift));
+      const rise = back ? 1 - smooth01((t - home + 0.3) / 0.3) : smooth01(t / lift);
+      goal.p = rest.clone().lerp(up, rise).lerp(there.p, swing);
+      goal.p.y += Math.sin(swing * Math.PI) * 0.35;
+      goal.yaw = turn * swing;
+      goal.tip = there.tip * (back ? Math.max(0, 1 - (t - done) / 0.25) : 1);
+    }
+    // a touch of give, which also smooths the way home if the box is reset mid-pour
+    const now = pose.current;
+    const k = Math.min(1, dt * 18);
+    now.p.lerp(goal.p, k);
+    now.yaw += (goal.yaw - now.yaw) * k;
+    now.tip += (goal.tip - now.tip) * k;
+    tool.current.position.copy(now.p);
+    tool.current.rotation.set(now.tip, now.yaw, 0, "YXZ");
+    if (now.p.distanceTo(goal.p) > 1e-3) s.invalidate();
+  });
+}
+
+const CURRY_K = 1.35; // how large each pot is drawn
+const SAMBAL_K = 1.05;
+const LADLE_REST = new THREE.Vector3(0.12, 0.79, -0.1);
+const SPOON_REST = new THREE.Vector3(0.1, 0.815, 0.05);
+const LADLE_LIP = 0.2; // from the middle of the cup to where it pours
+const LADLE_TURN = 2.5; // swung round, so its handle points back at the pots
+
+/* The curry ladle: scoops, swings over, and pours along the zigzag. */
+function Ladle({ serve }) {
+  const tool = useRef();
+  const fill = useRef();
+  const stream = useRef();
+  const lip = useRef(new THREE.Vector3());
+  useTrip(tool, serve, "curry", LADLE_REST, LADLE_TURN, (t) => {
+    const { over, done } = SERVE.curry;
+    const [x, z] = pathAt((t - over) / (done - over));
+    const tip = 1.15 * smooth01((t - over + 0.12) / 0.2);
+    const p = fromPot(POTS.curry, CURRY_K, world(CURRY_AT[0] + x, FOOD_Y + 1.5, CURRY_AT[1] + z));
+    // the lip, not the middle, is what follows the path
+    p.x -= Math.sin(LADLE_TURN) * Math.cos(tip) * LADLE_LIP;
+    p.z -= Math.cos(LADLE_TURN) * Math.cos(tip) * LADLE_LIP;
+    return { p, tip };
+  });
+  useFrame(() => {
+    if (!tool.current || !stream.current) return;
+    const { t, u } = serve.current.curry;
+    const { over, done, home } = SERVE.curry;
+    const pouring = t > over && t < done && !!serve.current.top;
+    // the cup empties as it pours, and is full again once it is back in the pot
+    const left = t > over && t < home ? Math.max(0, 1 - u) : 1;
+    fill.current.visible = left > 0.02;
+    fill.current.scale.set(0.6 + 0.4 * left, 1, 0.6 + 0.4 * left);
+    fill.current.position.y = -0.06 * (1 - left);
+    stream.current.visible = pouring;
+    if (!pouring) return;
+    tool.current.updateMatrix();
+    lip.current.set(0, 0.05, LADLE_LIP).applyMatrix4(tool.current.matrix);
+    const [x, z] = pathAt(u);
+    const land = fromPot(POTS.curry, CURRY_K, world(0, FOOD_Y + serve.current.top(x, z), 0)).y;
+    const fall = smooth01((t - over) / 0.16) * (lip.current.y - land);
+    const thin = Math.min(1, (done - t) / 0.3); // the last of it runs out as a thread
+    stream.current.position.set(lip.current.x, lip.current.y - fall / 2, lip.current.z);
+    stream.current.scale.set(0.42 * thin + 0.06 * Math.sin(t * 38), Math.max(0.001, fall / 3.4), 0.42 * thin + 0.06 * Math.cos(t * 31));
+  });
+  return (
+    <>
+      <group ref={tool} position={LADLE_REST}>
+        <Part name="ladle" />
+        <group ref={fill}>
+          <Part name="ladlefill" shadow={false} />
+        </group>
+      </group>
+      <group ref={stream} visible={false}>
+        <Part name="stream" />
+      </group>
+    </>
+  );
+}
+
+/* The sambal spoon: scoops, swings over, and tips one spoonful onto the corner. */
+function Spoon({ serve }) {
+  const tool = useRef();
+  const clump = useRef();
+  const from = useRef(null);
+  useTrip(tool, serve, "sambal", SPOON_REST, 2.7, (t) => ({
+    p: fromPot(POTS.sambal, SAMBAL_K, world(SAMBAL_AT[0], FOOD_Y + 1.35, SAMBAL_AT[1])),
+    tip: 2 * smooth01((t - SERVE.sambal.over) / 0.22),
+  }));
+  useFrame(() => {
+    if (!tool.current || !clump.current) return;
+    const { t, y } = serve.current.sambal;
+    const { over, land } = SERVE.sambal;
+    const held = t > 0.1 && t <= over + 0.12;
+    const falling = t > over + 0.12 && t < land;
+    clump.current.visible = held || falling;
+    if (held) {
+      clump.current.position.copy(tool.current.position);
+      clump.current.rotation.copy(tool.current.rotation);
+      from.current = tool.current.position.clone();
+    } else if (falling && from.current) {
+      const k = (t - over - 0.12) / (land - over - 0.12);
+      const end = fromPot(POTS.sambal, SAMBAL_K, world(SAMBAL_AT[0], y, SAMBAL_AT[1]));
+      clump.current.position.lerpVectors(from.current, end, k).setY(from.current.y + (end.y - from.current.y) * k * k);
+      clump.current.rotation.x += 0.03;
+    }
+  });
+  return (
+    <>
+      <group ref={tool} position={SPOON_REST}>
+        <Part name="spoon" />
+      </group>
+      <group ref={clump} scale={1.35} visible={false}>
+        <Part name="spoonful" />
+      </group>
+    </>
+  );
+}
+
+function Box({ dishes, selected, packed, curry, sambal, serve, onServe, reduced, onPick, onHover, lit }) {
   const lid = useRef();
   // drawn at 4× their layout size: far more than the card ever covers on screen
   const cardTex = useMemo(() => canvasTexture(720, 432, drawCard, 4), []);
@@ -1157,28 +1548,71 @@ function Box({ dishes, selected, packed, curry, sambal, reduced, onPick, onHover
   const curryRef = useRef();
   const sambalRef = useRef();
   const stream = useRef();
-  const pour = useRef(1);
-  const hadCurry = useRef(curry);
+  const had = useRef({ curry, sambal });
+  const lifts = useRef([0, 0, 0]);
+  const over = useRef(null);
+  const props = useProps();
+  const point = (id) => {
+    over.current = id;
+    onHover(id);
+  };
 
+  const sambalY = useRef(FOOD_Y + 0.02);
   useLayoutEffect(() => {
     lid.current.rotation.x = 0; // the box arrives closed
   }, [reduced]);
+  // the dollop sits on whatever is in that corner
+  const corner = dishes[2].kind;
+  useEffect(() => {
+    if (!sambal) return;
+    const [x, z] = SAMBAL_AT;
+    const c = heightMap(corner, SLOTS[2])[mapCell(x, z)];
+    sambalY.current = Math.max(RICE_TOP, c) - 0.03;
+  }, [sambal, corner]);
 
   useFrame((s, dt) => {
     // the lid lifts once on arrival, and shuts again for dabao
     const goal = packed ? 0 : LID_OPEN;
     lid.current.rotation.x += (goal - lid.current.rotation.x) * (reduced ? 1 : Math.min(1, dt * 4));
     const ease = (k) => (reduced ? 1 : Math.min(1, dt * k));
-    // curry pours in a stream, then spreads over the food; sambal lands as a dollop
-    if (curry && !hadCurry.current) pour.current = reduced ? 1 : 0;
-    hadCurry.current = curry;
-    if (pour.current < 1) pour.current = Math.min(1, pour.current + dt / 1.3);
-    const spread = curry ? Math.min(1, pour.current * 1.6) : 0;
-    const cs = curryRef.current.scale.x + (Math.max(0.0001, spread) - curryRef.current.scale.x) * ease(6);
+    // the same rise as Pointable's, so sauce on a dish goes up with it
+    lifts.current = lifts.current.map((l, i) => {
+      const goal = over.current === `dish-${i}` || lit(`dish-${i}`) ? 0.16 : selected === i ? 0.34 : 0;
+      return Math.abs(goal - l) < 1e-3 ? goal : l + (goal - l) * ease(12);
+    });
+    if (props) sambalRef.current.position.y = sambalY.current + lifts.current[2];
+    // each sauce is served once per press: its clock runs from 0, and the ladle and spoon follow it
+    Object.entries({ curry, sambal }).forEach(([id, on]) => {
+      const sv = serve.current[id];
+      const { over, done, home, land = over } = SERVE[id];
+      if (on && !had.current[id]) {
+        // with motion reduced it is simply there; without the models there is no tool to wait for
+        sv.t = reduced ? home : props ? 0 : over;
+        sv.told = false;
+        s.invalidate();
+      } else if (!on && had.current[id] && sv.t < done) sv.t = done; // reset halfway: take the tool home
+      had.current[id] = on;
+      if (sv.t >= 0 && sv.t < home) {
+        sv.t += Math.min(dt, 0.05);
+        // wait above the box if its lid is still opening
+        if (lid.current.rotation.x > -1.5) sv.t = Math.min(sv.t, over);
+      }
+      if (on && !sv.told && sv.t > land) {
+        sv.told = true;
+        onServe(id);
+      }
+      sv.u = clamp01((sv.t - over) / (done - over));
+    });
+    const poured = serve.current.curry;
+    // the modelled curry appears along the ladle's path; the coded one spreads from the middle
+    const spread = !curry || poured.t < SERVE.curry.over ? 0 : props ? 1 : Math.min(1, poured.u * 1.6);
+    const cs = spread === 1 && props ? 1 : curryRef.current.scale.x + (Math.max(0.0001, spread) - curryRef.current.scale.x) * ease(6);
     curryRef.current.scale.set(cs, Math.max(0.0001, Math.min(1, cs * 1.4)), cs);
-    stream.current.visible = curry && pour.current < 0.85;
-    stream.current.scale.x = stream.current.scale.z = 0.5 + Math.sin(pour.current * 40) * 0.08;
-    const ss = sambalRef.current.scale.x + ((sambal ? 1 : 0.0001) - sambalRef.current.scale.x) * ease(9);
+    stream.current.visible = !props && curry && poured.u > 0 && poured.u < 0.85;
+    stream.current.scale.x = stream.current.scale.z = 0.5 + Math.sin(poured.u * 40) * 0.08;
+    serve.current.sambal.y = sambalY.current;
+    const landed = sambal && serve.current.sambal.t >= SERVE.sambal.land;
+    const ss = sambalRef.current.scale.x + ((landed ? 1 : 0.0001) - sambalRef.current.scale.x) * ease(landed ? 14 : 9);
     sambalRef.current.scale.setScalar(ss);
     // the heap sits higher than the rim, so it tucks away as the lid comes down
     food.current.visible = lid.current.rotation.x < -0.3;
@@ -1186,6 +1620,7 @@ function Box({ dishes, selected, packed, curry, sambal, reduced, onPick, onHover
 
   return (
     <group position={BOX.pos} scale={BOX_S}>
+      <Part name="box">
       <mesh geometry={GEO.boxRim} castShadow receiveShadow>
         <Foam />
       </mesh>
@@ -1201,11 +1636,14 @@ function Box({ dishes, selected, packed, curry, sambal, reduced, onPick, onHover
       <mesh geometry={GEO.tab} position={[0, BOX.h - 0.2, BOX.d / 2 + 0.36]} castShadow receiveShadow>
         <Foam />
       </mesh>
+      </Part>
 
       <Pointable id="about" onPick={onPick} onHover={onHover} lift={0.05} lit={lit("about")}>
-        <mesh geometry={GEO.rice} position={[0, 0.06, 0]} receiveShadow castShadow>
-          <Mat color={C.rice} rough={1} />
-        </mesh>
+        <Part name="ricebed">
+          <mesh geometry={GEO.rice} position={[0, 0.06, 0]} receiveShadow castShadow>
+            <Mat color={C.rice} rough={1} />
+          </mesh>
+        </Part>
         <RiceBed />
       </Pointable>
 
@@ -1220,39 +1658,45 @@ function Box({ dishes, selected, packed, curry, sambal, reduced, onPick, onHover
             reduced={reduced}
             lit={lit(`dish-${i}`)}
             onPick={onPick}
-            onHover={onHover}
+            onHover={point}
           />
         ))}
         {/* sauces go on last: curry over the food, sambal in the corner */}
         <group ref={curryRef} position={[0.2, FOOD_Y, 0.3]} scale={0.0001}>
-          {[[0, 1.02, 0, 1.0], [0.55, 0.72, 0.4, 0.8], [-0.5, 0.66, 0.3, 0.7], [0.1, 0.5, 0.85, 0.85], [-0.95, 0.5, -0.5, 0.6], [0.95, 0.5, -0.7, 0.6], [0.5, 0.12, 1.0, 1.2]].map(([x, y, z, r], n) => (
+          <CurryOver dishes={dishes} on={curry} lifts={lifts} serve={serve} />
+          {!props && [[0, 1.02, 0, 1.0], [0.55, 0.72, 0.4, 0.8], [-0.5, 0.66, 0.3, 0.7], [0.1, 0.5, 0.85, 0.85], [-0.95, 0.5, -0.5, 0.6], [0.95, 0.5, -0.7, 0.6], [0.5, 0.12, 1.0, 1.2]].map(([x, y, z, r], n) => (
             <mesh key={n} geometry={GEO.pool} position={[x, y, z]} rotation={[0, n * 1.3, 0]} scale={[r, 0.14, r * 0.82]} receiveShadow>
               <Mat color={n % 2 ? "#DE9418" : "#D98A12"} rough={0.12} />
             </mesh>
           ))}
-          <mesh geometry={GEO.box} position={[0.5, 0.82, 0.35]} rotation={[0.2, 0.5, 0.1]} scale={[0.3, 0.22, 0.28]} castShadow>
+          {!props && <mesh geometry={GEO.box} position={[0.5, 0.82, 0.35]} rotation={[0.2, 0.5, 0.1]} scale={[0.3, 0.22, 0.28]} castShadow>
             <Mat color="#F3D989" rough={0.6} />
-          </mesh>
-          <mesh geometry={GEO.box} position={[-0.3, 0.72, 0.5]} rotation={[0.1, 1.1, 0.2]} scale={[0.26, 0.2, 0.24]} castShadow>
+          </mesh>}
+          {!props && <mesh geometry={GEO.box} position={[-0.3, 0.72, 0.5]} rotation={[0.1, 1.1, 0.2]} scale={[0.26, 0.2, 0.24]} castShadow>
             <Mat color="#F3D989" rough={0.6} />
+          </mesh>}
+        </group>
+        <group ref={stream} position={[0.2, FOOD_Y + 2.6, 0.3]} visible={false}>
+          <mesh geometry={GEO.cyl} scale={[1, 3.4, 1]}>
+            <Mat color="#DE9418" rough={0.12} />
           </mesh>
         </group>
-        <mesh ref={stream} geometry={GEO.cyl} position={[0.2, FOOD_Y + 2.6, 0.3]} scale={[0.5, 3.4, 0.5]} visible={false}>
-          <Mat color="#DE9418" rough={0.12} />
-        </mesh>
-        <group ref={sambalRef} position={[1.55, FOOD_Y + 0.02, 1.02]} scale={0.0001}>
+        <group ref={sambalRef} position={[props ? SAMBAL_AT[0] : 1.55, FOOD_Y + 0.02, props ? SAMBAL_AT[1] : 1.02]} scale={0.0001}>
+          <Part name="sambal" scale={0.85}>
           <mesh geometry={GEO.nug} position={[0, 0.16, 0]} scale={[0.8, 0.42, 0.66]} castShadow receiveShadow>
             <Mat color="#C92B22" rough={0.35} />
           </mesh>
           <mesh geometry={GEO.nug} position={[-0.28, 0.1, 0.16]} rotation={[0, 1, 0]} scale={[0.42, 0.26, 0.38]} castShadow>
             <Mat color="#B7241C" rough={0.35} />
           </mesh>
+          </Part>
         </group>
         {!reduced && !packed && <Steam position={[0.3, FOOD_Y + 0.9, 0]} />}
       </group>
 
       <group ref={lid} position={[0, BOX.h, -BOX.d / 2]}>
         <Pointable id="experience" onPick={onPick} onHover={onHover} lift={0} lit={lit("experience")} position={[0, 0, BOX.d / 2]}>
+          <Part name="lid">
           <mesh geometry={GEO.lidRim} castShadow receiveShadow>
             <Foam />
           </mesh>
@@ -1262,6 +1706,7 @@ function Box({ dishes, selected, packed, curry, sambal, reduced, onPick, onHover
           <mesh geometry={GEO.lidTop} position={[0, LID_H - 0.07, 0]} castShadow receiveShadow>
             <Foam />
           </mesh>
+          </Part>
           {/* the sticker on top, and the name card inside: part of the foam, so the box hides them */}
           <mesh geometry={GEO.plane} position={[-0.05, LID_H + 0.004, 0.12]} rotation={[-Math.PI / 2, 0, 0.06]} scale={[3.05, 3.05 * 0.4375, 1]} receiveShadow>
             <Printed tex={stickerTex} />
@@ -1844,7 +2289,13 @@ function Tags({ tags, anchors }) {
   return null;
 }
 
-function Scene({ nav, onArrive, dishes, sides, selected, closed, packed, curry, sambal, reduced, highlight, onPick, onHover, onGust, tags }) {
+function Scene({ nav, onArrive, dishes, sides, selected, closed, packed, curry, sambal, reduced, highlight, onPick, onHover, onGust, onServe, tags }) {
+  // how far along each sauce is: seconds since its pot was pressed, and how much is out (u)
+  const serve = useRef({
+    curry: { t: curry ? SERVE.curry.home : -1, u: curry ? 1 : 0, told: true },
+    sambal: { t: sambal ? SERVE.sambal.home : -1, u: 0, y: FOOD_Y, told: true },
+    top: null,
+  });
   const { gl, invalidate } = useThree();
   const slip = useRef();
   const anchors = useRef({});
@@ -1869,6 +2320,7 @@ function Scene({ nav, onArrive, dishes, sides, selected, closed, packed, curry, 
     };
   }, [invalidate, nav]);
 
+  const props = useProps();
   /* what lifts for a tag that has keyboard focus */
   const lit = (id) =>
     !!highlight &&
@@ -1896,9 +2348,11 @@ function Scene({ nav, onArrive, dishes, sides, selected, closed, packed, curry, 
       <Rig nav={nav} closed={closed} reduced={reduced} shared={shared} onArrive={onArrive} />
 
       <SceneTilt shared={shared} reduced={reduced}>
-        <mesh geometry={GEO.table} position={[0, -0.45, TABLE.z]} receiveShadow>
-          <Mat color={C.table} rough={0.9} />
-        </mesh>
+        <Part name="table" shadow={false} position={[0, 0, TABLE.z]}>
+          <mesh geometry={GEO.table} position={[0, -0.45, TABLE.z]} receiveShadow>
+            <Mat color={C.table} rough={0.9} />
+          </mesh>
+        </Part>
 
         <Layer depth={1} shared={shared} name="box" anchors={anchors}>
           <Box
@@ -1907,6 +2361,8 @@ function Scene({ nav, onArrive, dishes, sides, selected, closed, packed, curry, 
             packed={packed}
             curry={curry}
             sambal={sambal}
+            serve={serve}
+            onServe={onServe}
             reduced={reduced}
             onPick={onPick}
             onHover={hover}
@@ -1921,11 +2377,13 @@ function Scene({ nav, onArrive, dishes, sides, selected, closed, packed, curry, 
         </Layer>
 
         <Layer depth={0.6} shared={shared} name="pots" anchors={anchors}>
-          <Pointable id="curry" position={POTS.curry} scale={1.35} onPick={onPick} onHover={hover} lit={lit("curry")}>
-            <Pot liquid={C.curry} />
+          <Pointable id="curry" position={POTS.curry} scale={CURRY_K} onPick={onPick} onHover={hover} lit={lit("curry")}>
+            <Pot liquid={C.curry} name="currypot" />
+            {props && <Ladle serve={serve} />}
           </Pointable>
-          <Pointable id="sambal" position={POTS.sambal} scale={1.05} onPick={onPick} onHover={hover} lit={lit("sambal")}>
-            <Pot liquid={C.sambal} />
+          <Pointable id="sambal" position={POTS.sambal} scale={SAMBAL_K} onPick={onPick} onHover={hover} lit={lit("sambal")}>
+            <Pot liquid={C.sambal} name="sambalpot" />
+            {props && <Spoon serve={serve} />}
           </Pointable>
         </Layer>
 
@@ -1938,13 +2396,15 @@ function Scene({ nav, onArrive, dishes, sides, selected, closed, packed, curry, 
         <Layer depth={0.7} shared={shared} name="qr" anchors={anchors}>
           {/* turned to face its stop, out at the front right-hand corner */}
           <Pointable id="connect" position={QR_POS} rotation={[0, 0.55, 0]} scale={1.4} onPick={onPick} onHover={hover} lit={lit("connect")}>
-            <mesh geometry={GEO.box} position={[0, 0.06, 0.1]} scale={[1.0, 0.12, 0.6]} castShadow receiveShadow>
-              <Mat color="#FFFFFF" rough={0.3} />
-            </mesh>
-            <group position={[0, 0.72, 0]} rotation={[-0.3, 0, 0]}>
-              <mesh geometry={GEO.box} scale={[0.96, 1.2, 0.05]} castShadow>
+            <Part name="stand">
+              <mesh geometry={GEO.box} position={[0, 0.06, 0.1]} scale={[1.0, 0.12, 0.6]} castShadow receiveShadow>
                 <Mat color="#FFFFFF" rough={0.3} />
               </mesh>
+              <mesh geometry={GEO.box} position={[0, 0.72, 0]} rotation={[-0.3, 0, 0]} scale={[0.96, 1.2, 0.05]} castShadow>
+                <Mat color="#FFFFFF" rough={0.3} />
+              </mesh>
+            </Part>
+            <group position={[0, 0.72, 0]} rotation={[-0.3, 0, 0]}>
               <mesh geometry={GEO.plane} position={[0, 0, 0.027]} scale={[0.9, 1.125, 1]}>
                 <meshBasicMaterial map={qrTex} toneMapped={false} />
               </mesh>
@@ -1956,7 +2416,14 @@ function Scene({ nav, onArrive, dishes, sides, selected, closed, packed, curry, 
           <Pointable id="resume" position={SLIP_POS} rotation={[0, 0.28, 0]} scale={1.5} onPick={onPick} onHover={hover} lift={0.05} lit={lit("resume")}>
             <group position={[0, 0, -0.4]}>
               <group ref={slip}>
-                <mesh geometry={GEO.plane} position={[0, 0, 0.4]} rotation={[-Math.PI / 2, 0, 0]} scale={[2.0, 0.8, 1]} receiveShadow>
+                <mesh
+                  geometry={props ? props.slip[0].geo : GEO.plane}
+                  position={[0, 0, 0.4]}
+                  rotation={props ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
+                  scale={props ? 1 : [2.0, 0.8, 1]}
+                  castShadow={!!props}
+                  receiveShadow
+                >
                   <meshStandardMaterial map={slipTex} roughness={0.9} side={THREE.DoubleSide} />
                 </mesh>
               </group>

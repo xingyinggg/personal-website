@@ -172,7 +172,7 @@ Every dish is one real project. Nothing in the scene is decoration that leads no
 
 ### The dishes
 
-The box holds the three featured projects of the role picked in the welcome (Product Manager until someone picks), and changing the role drops the new dishes in. They are served large and heaped over a full bed of rice, with grains showing under and between them. They are the stars of the scene and the first three stops after the overview. The other projects are side dishes: six small white plates in a row along the front of the table, like a stall's display. Clicking a plate opens that project. Pressing the curry pot pours curry over the food; pressing the sambal pot drops a dollop in the corner of the box. A "Reset the box" control appears once a sauce has been added and takes it off again.
+The box holds the three featured projects of the role picked in the welcome (Product Manager until someone picks), and changing the role drops the new dishes in. They are served large and heaped over a full bed of rice, with grains showing under and between them. They are the stars of the scene and the first three stops after the overview. The other projects are side dishes: six small white plates in a row along the front of the table, like a stall's display. Clicking a plate opens that project. Pressing the curry pot sends its ladle over the box to pour in a zigzag, the curry appearing along its path; pressing the sambal pot sends its spoon to drop one spoonful in the corner. Each goes back to its pot afterwards, and the sound plays as the sauce lands. With motion reduced, the sauce is simply there. A "Reset the box" control appears once a sauce has been added and takes it off again.
 
 | Dish                | Projects served as it                  |
 | ------------------- | -------------------------------------- |
@@ -195,6 +195,10 @@ The box holds the three featured projects of the role picked in the welcome (Pro
 A project keeps its dish for every role. There are more projects than dishes, so some share one, and two that share are never on the same role's table. The tables live in `MENU` in `src/data/site.js`.
 
 **The Real Food Rule.** Dishes follow `design/refs/caifan-dishes.png`, not clean geometry. Pieces are irregular and uneven in size, they pile up and overlap, and sauce pools under them and runs between them. Sauces and glazes are glossy: a soft highlight from the one scene light. Vegetables are a little translucent where they are thin.
+
+The nine dishes are modelled in Blender by the scripts in `blender/` (`sweetsour.py`, and `dishes.py` with its tools in `kit.py`), which write an editable `.blend` beside them and the `.glb` the site loads from `public/models/`. A dish fits inside 1.2 × 1.0 × 0.5, sits on the floor at the centre, and keeps its colours and soft shading in its vertices, with no textures. Surfaces are matched by material name to `MODEL_MAT` in `BoxScene.js`. If a model can't load, the version built in code stands in.
+
+Everything else in the scene comes from `blender/props.py`, in one file, `props.glb`: box, lid, pots, ladle, spoon, both sauces, bag, table, plate, bowl, rice, QR stand and resume slip. Each keeps the origin its part has in `BoxScene.js`, so the lid, bag and sauces still move in code. Poured curry is a ladled zigzag that the site lays over whichever dishes are in the box. Printed things (name card, sticker, QR code, resume slip) are still drawn by the site, so they stay sharp. The welcome box's pictures are rendered from the same models by `blender/plates.py`.
 
 | Dish                | What makes it recognisable                                                           |
 | ------------------- | ------------------------------------------------------------------------------------ |

@@ -1091,10 +1091,7 @@ export default function Portfolio() {
       setPicked(true);
       if (id === "curry" || id === "sambal") {
         // the pots add their sauce to the box, then show what the sauces stand for
-        setSauce((was) => {
-          if (!was[id]) play(id === "curry" ? "pour" : "plop");
-          return { ...was, [id]: true };
-        });
+        setSauce((was) => ({ ...was, [id]: true }));
         fly("skills");
       } else if (id === "resume")
         window.open(RESUME_URL, "_blank", "noopener,noreferrer");
@@ -1306,6 +1303,8 @@ export default function Portfolio() {
     setHovered(id);
   }, []);
   const onGust = useCallback(() => play("rustle"), []);
+  // heard when the sauce lands, not when its pot is pressed
+  const onServe = useCallback((id) => play(id === "curry" ? "pour" : "plop"), []);
   const onFail = useCallback(() => {
     setNo3d(true);
     setOpened(true);
@@ -1377,6 +1376,7 @@ export default function Portfolio() {
               onPick={pick}
               onHover={onHover}
               onGust={onGust}
+              onServe={onServe}
               onFail={onFail}
               tags={tags}
             />

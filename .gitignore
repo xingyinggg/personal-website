@@ -39,3 +39,7 @@ yarn-error.log*
 /.impeccable/critique/
 /.playwright-mcp/
 /design/
+
+# Blender backups
+*.blend1
+__pycache__/
