@@ -250,11 +250,6 @@ const MENU = {
 };
 export const welcomeRoles = Object.keys(MENU);
 
-const ZOOM = {
-  Infoguard: 1.5,
-  Artify: 1.5,
-  "Cathay Cineplex Digital Transformation": 1.5,
-};
 /* The kind of work each project shows (colour-coded, see DESIGN.md). Awards
    show only in the project's own card (`achievement` in projects.js). */
 const DISCIPLINE = {
@@ -270,7 +265,6 @@ const DISCIPLINE = {
 const all = projects.map((p) => ({
   ...p,
   kind: DISH[p.title],
-  zoom: ZOOM[p.title],
   discipline: DISCIPLINE[p.title] || "eng",
 }));
 const named = (title) => all.find((p) => p.title === title);

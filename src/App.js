@@ -3,6 +3,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -303,6 +304,8 @@ function HowToOrder({ done: progress, reference, popped, onHide }) {
    scroll at all": the browser scrolls it before the event arrives, so whether it
    was already at the end can't be told. */
 function ownsScroll(el, dx, dy) {
+  // sideways over a project's pictures browses them
+  if (Math.abs(dx) > Math.abs(dy) && el?.closest?.("[data-own-x]")) return true;
   const box = el?.closest?.("[data-own-scroll]");
   if (!box) return false;
   return Math.abs(dy) >= Math.abs(dx)
@@ -374,16 +377,81 @@ function Arrow() {
   return <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />;
 }
 
-/* Screenshot tile. `zoom` enlarges narrow phone screens set in a wide frame. */
-function Shot({ p }) {
+/* The project's pictures, across the whole card: swipe, or use the arrows. The
+   caption says what the picture shows. */
+function Gallery({ p }) {
+  const strip = useRef(null);
+  const [at, setAt] = useState(0);
+  const reduced = useReducedMotion();
+  const last = p.images.length - 1;
+  const go = (d) => {
+    const i = Math.min(last, Math.max(0, at + d));
+    strip.current.scrollTo({
+      left: i * strip.current.clientWidth,
+      behavior: reduced ? "auto" : "smooth",
+    });
+  };
   return (
-    <div className="overflow-hidden rounded-[10px] bg-white aspect-[16/10]">
-      <img
-        src={p.image}
-        alt={`${p.title} screenshot`}
-        className="w-full h-full object-cover"
-        style={p.zoom ? { transform: `scale(${p.zoom})` } : undefined}
-      />
+    <div
+      role="group"
+      aria-label={`${p.title} pictures`}
+      className="gallery"
+      onKeyDown={(e) => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!d || !last || e.altKey || e.ctrlKey || e.metaKey) return;
+        e.preventDefault(); // used here, so the camera stays where it is
+        go(d);
+      }}
+    >
+      <div
+        ref={strip}
+        className="gallery-strip"
+        data-own-x
+        onScroll={(e) =>
+          setAt(
+            Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth),
+          )
+        }
+      >
+        {p.images.map(([src, caption]) => (
+          <img
+            key={src}
+            src={src}
+            alt={`${p.title}: ${caption}`}
+            width="1280"
+            height="800"
+            className="shot"
+          />
+        ))}
+      </div>
+      <div className="gallery-foot">
+        <p aria-live="polite">{p.images[at][1]}</p>
+        {last > 0 && (
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              aria-label="Previous picture"
+              aria-disabled={at === 0}
+              onClick={() => go(-1)}
+              className={roundButton}
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <span className="tick">
+              {at + 1} / {last + 1}
+            </span>
+            <button
+              type="button"
+              aria-label="Next picture"
+              aria-disabled={at === last}
+              onClick={() => go(1)}
+              className={roundButton}
+            >
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -466,7 +534,6 @@ function ProjectLinks({ links }) {
 function ProjectDetail({ p, children }) {
   // only what the project has: no picture or no link means no box for it
   const links = linksOf(p);
-  const small = (p.image ? 1 : 0) + (links.length ? 1 : 0);
   return (
     <div key={p.title} className="arrive-now">
       <header className="mb-5">
@@ -484,18 +551,14 @@ function ProjectDetail({ p, children }) {
           <p className="label mt-2 text-ink-soft">Sponsor: {p.sponsor}</p>
         )}
       </header>
-      <div className={`compartments ${small ? "" : "is-single"}`}>
-        <div className={`cell ${small === 2 ? "cell-big" : ""}`}>
+      {p.images && <Gallery p={p} />}
+      <div className={`compartments ${links.length ? "" : "is-single"}`}>
+        <div className="cell">
           <p className="text-[16px] leading-[1.6]">{p.description}</p>
           <p className="mt-4 pt-4 rule-t text-[14px] leading-[1.5] text-ink-soft">
             {p.tech.join(", ")}
           </p>
         </div>
-        {p.image && (
-          <div className="cell !p-2">
-            <Shot p={p} />
-          </div>
-        )}
         {links.length > 0 && (
           <div className="cell">
             <ProjectLinks links={links} />
@@ -511,10 +574,16 @@ const roundButton =
   "grid place-items-center w-11 h-11 rounded-full hover:bg-ink hover:text-styrofoam transition-colors duration-300";
 
 /* The Projects stop: every project as a list, or one of them opened from it. */
-function Projects({ menu, open, setOpen, onFeatured }) {
+function Projects({ menu, open, setOpen, onFeatured, box }) {
   const { featured, sides, moreWork, all: ALL } = menu;
   const [only, setOnly] = useState(null); // a discipline to show, or null for all
   const p = open == null ? null : ALL[open];
+  // a project opens at its top, and the list comes back where it was left
+  const listTop = useRef(0);
+  useLayoutEffect(() => {
+    // (not there yet when the card first opens, and then it is at its top)
+    if (box.current) box.current.scrollTop = open == null ? listTop.current : 0;
+  }, [open, box]);
   if (p)
     return (
       <ProjectDetail p={p}>
@@ -592,11 +661,11 @@ function Projects({ menu, open, setOpen, onFeatured }) {
                 <button
                   type="button"
                   // a featured project has its own stop in the box; the rest open here
-                  onClick={() =>
-                    featured.includes(x)
-                      ? onFeatured(featured.indexOf(x))
-                      : setOpen(ALL.indexOf(x))
-                  }
+                  onClick={() => {
+                    listTop.current = box.current.scrollTop;
+                    if (featured.includes(x)) onFeatured(featured.indexOf(x));
+                    else setOpen(ALL.indexOf(x));
+                  }}
                   className="group w-full flex items-center gap-3 px-2 py-2.5 text-left rounded-[10px] hover:bg-styrofoam transition-colors duration-300"
                 >
                   <span
@@ -973,6 +1042,7 @@ export default function Portfolio() {
         : NAME[id];
   const stopName = (i) =>
     nameOf(ORBIT[((i % ORBIT.length) + ORBIT.length) % ORBIT.length]);
+  const cardBox = useRef(null); // the part of the card that scrolls
   const [open, setOpen] = useState(null); // index into ALL, opened at the Projects stop
   const pickRole = (r) => {
     if (r === role) return;
@@ -1597,7 +1667,11 @@ export default function Portfolio() {
             <X className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
           </button>
           {/* the card is a fixed frame; this scrolls inside it, so the scrollbar sits within the card */}
-          <div data-own-scroll className="card-scroll panel-scroll">
+          <div
+            ref={cardBox}
+            data-own-scroll
+            className="card-scroll panel-scroll"
+          >
             {focus === "about" && <About reduced={reduced} />}
             {focus?.startsWith("dish-") && (
               <ProjectDetail p={featured[Number(focus.slice(5))]}>
@@ -1615,6 +1689,7 @@ export default function Portfolio() {
                 menu={menu}
                 open={open}
                 setOpen={openProject}
+                box={cardBox}
                 onFeatured={(i) => pickDish(i)}
               />
             )}

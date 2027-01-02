@@ -1,17 +1,58 @@
-import makanSimiImg from "../assets/makansimi.png";
-import cloudPantryImg from "../assets/cloudpantry.png";
-import clearPassImg from "../assets/clearpass.png";
-import infoguardImg from "../assets/infoguard.png";
-import afterclassImg from "../assets/afterclass.png";
-import artifyImg from "../assets/artify.png";
-import cathayImg from "../assets/cathay.png";
-import heartSyncImg from "../assets/heartsync.png";
-import maritimeRiskCareImg from "../assets/maritimeriskcare.png";
-import taskAllinOneImg from "../assets/taskallinone.png";
-import littleIslandImg from "../assets/littleisland.webp";
-import portfolioImg from "../assets/portfolio.webp";
-import aithenaImg from "../assets/aithena.png";
+import littleIslandImg from "../assets/shots/littleisland.webp";
+import littleIslandImg2 from "../assets/shots/littleisland-2.webp";
+import littleIslandImg3 from "../assets/shots/littleisland-3.webp";
+import littleIslandImg4 from "../assets/shots/littleisland-4.webp";
+import portfolioImg from "../assets/shots/portfolio.webp";
+import portfolioImg2 from "../assets/shots/portfolio-2.webp";
+import portfolioImg3 from "../assets/shots/portfolio-3.webp";
+import aithenaImg from "../assets/shots/aithena.webp";
+import aithenaImg2 from "../assets/shots/aithena-2.webp";
+import aithenaImg3 from "../assets/shots/aithena-3.webp";
+import aithenaImg4 from "../assets/shots/aithena-4.webp";
+import aithenaImg5 from "../assets/shots/aithena-5.webp";
+import taskAllinOneImg from "../assets/shots/taskallinone.webp";
+import taskAllinOneImg2 from "../assets/shots/taskallinone-2.webp";
+import taskAllinOneImg3 from "../assets/shots/taskallinone-3.webp";
+import maritimeRiskCareImg from "../assets/shots/maritimeriskcare.webp";
+import maritimeRiskCareImg2 from "../assets/shots/maritimeriskcare-2.webp";
+import maritimeRiskCareImg3 from "../assets/shots/maritimeriskcare-3.webp";
+import heartSyncImg from "../assets/shots/heartsync.webp";
+import heartSyncImg2 from "../assets/shots/heartsync-2.webp";
+import heartSyncImg3 from "../assets/shots/heartsync-3.webp";
+import heartSyncImg4 from "../assets/shots/heartsync-4.webp";
+import makanSimiImg from "../assets/shots/makansimi.webp";
+import makanSimiImg2 from "../assets/shots/makansimi-2.webp";
+import makanSimiImg3 from "../assets/shots/makansimi-3.webp";
+import makanSimiImg4 from "../assets/shots/makansimi-4.webp";
+import makanSimiImg5 from "../assets/shots/makansimi-5.webp";
+import cloudPantryImg from "../assets/shots/cloudpantry.webp";
+import cloudPantryImg2 from "../assets/shots/cloudpantry-2.webp";
+import cloudPantryImg3 from "../assets/shots/cloudpantry-3.webp";
+import cloudPantryImg4 from "../assets/shots/cloudpantry-4.webp";
+import cloudPantryImg5 from "../assets/shots/cloudpantry-5.webp";
+import clearPassImg from "../assets/shots/clearpass.webp";
+import clearPassImg2 from "../assets/shots/clearpass-2.webp";
+import clearPassImg3 from "../assets/shots/clearpass-3.webp";
+import clearPassImg4 from "../assets/shots/clearpass-4.webp";
+import clearPassImg5 from "../assets/shots/clearpass-5.webp";
+import infoguardImg from "../assets/shots/infoguard.webp";
+import infoguardImg2 from "../assets/shots/infoguard-2.webp";
+import infoguardImg3 from "../assets/shots/infoguard-3.webp";
+import afterclassImg from "../assets/shots/afterclass.webp";
+import afterclassImg2 from "../assets/shots/afterclass-2.webp";
+import afterclassImg3 from "../assets/shots/afterclass-3.webp";
+import afterclassImg4 from "../assets/shots/afterclass-4.webp";
+import artifyImg from "../assets/shots/artify.webp";
+import artifyImg2 from "../assets/shots/artify-2.webp";
+import artifyImg3 from "../assets/shots/artify-3.webp";
+import cathayImg from "../assets/shots/cathay.webp";
+import cathayImg2 from "../assets/shots/cathay-2.webp";
+import cathayImg3 from "../assets/shots/cathay-3.webp";
+import cathayImg4 from "../assets/shots/cathay-4.webp";
 
+/* `images`: each picture and its caption. The first is the overview,
+   with the project's main selling point as its headline; the rest show one
+   feature each. */
 const projects = [
   {
     title: "A/B Test Analyser",
@@ -33,7 +74,12 @@ const projects = [
     status: "In progress",
     description:
       "A cosy island game for short daily sessions on a phone or laptop: harvest wood, complete daily quests, decorate, expand the land and welcome animals.",
-    image: littleIslandImg,
+    images: [
+      [littleIslandImg, "A small island that gives you something to do each day"],
+      [littleIslandImg2, "Three new quests a day, with a gift for finishing"],
+      [littleIslandImg3, "Spend stars on trees, decor, buildings and land"],
+      [littleIslandImg4, "Edit mode: move things around to design the island"],
+    ],
     tech: ["React", "TypeScript", "Three.js", "Zustand", "Vite"],
     playUrl: "https://little-island-swart.vercel.app",
   },
@@ -42,7 +88,11 @@ const projects = [
     category: "Web App",
     description:
       "This website, designed and built as one interactive 3D scene that works with a mouse, a keyboard or touch.",
-    image: portfolioImg,
+    images: [
+      [portfolioImg, "A cai fan box you can walk around in 3D"],
+      [portfolioImg2, "Pick a role, and the box fills with matching projects"],
+      [portfolioImg3, "Each part of the box opens a section"],
+    ],
     tech: ["React", "Three.js", "React Three Fiber", "Tailwind CSS"],
     githubUrl: "https://github.com/xingyinggg/lauxingying",
   },
@@ -52,7 +102,13 @@ const projects = [
     sponsor: "AITHENA",
     description:
       "An AI-powered contract review platform with document ingestion, OCR, classification and structured clause extraction, combining rule-based validation with LLM analysis and masking PII before external LLM calls.",
-    image: aithenaImg,
+    images: [
+      [aithenaImg, "The contract on the left, every problem found on the right"],
+      [aithenaImg2, "Finds a clause that breaks the law and suggests a fix"],
+      [aithenaImg3, "Spots what is missing and drafts the clause to add"],
+      [aithenaImg4, "Scores the contract on pay, leave, notice and hours"],
+      [aithenaImg5, "Exports the contract with comments and fixes"],
+    ],
     tech: [
       "React",
       "TypeScript",
@@ -69,7 +125,11 @@ const projects = [
     category: "Web App",
     description:
       "A full-stack task and project management platform for HR, Manager and Staffs to manage their work and collaborate effectively.",
-    image: taskAllinOneImg,
+    images: [
+      [taskAllinOneImg, "The dashboard: what is active, overdue and coming up"],
+      [taskAllinOneImg2, "The month's tasks on one calendar"],
+      [taskAllinOneImg3, "One task: who, what and by when"],
+    ],
     tech: ["Next.js", "Express", "Supabase", "Jira"],
     githubUrl: "https://github.com/xingyinggg/ColdStorage",
   },
@@ -78,7 +138,11 @@ const projects = [
     category: "Data Analytics",
     description:
       "A data mining project to examine maritime risk in terms of weather, piracy incidents and vessel collisions.",
-    image: maritimeRiskCareImg,
+    images: [
+      [maritimeRiskCareImg, "Where: three zones had 78% of all pirate attacks"],
+      [maritimeRiskCareImg2, "When: attacks peaked in 2000 and 2010"],
+      [maritimeRiskCareImg3, "How: ships at anchor were attacked most"],
+    ],
     tech: ["Python", "Pandas", "Matplotlib", "Seaborn", "Jupyter Notebook"],
     githubUrl: "https://github.com/zuweii/datamining",
   },
@@ -87,7 +151,12 @@ const projects = [
     category: "Web App",
     description:
       "An AWS cloud-based health monitoring system that collects, analyses, and visualizes real-time heart rate data from wearable devices to provide insights and alerts for users.",
-    image: heartSyncImg,
+    images: [
+      [heartSyncImg, "All critical alerts at a glance"],
+      [heartSyncImg2, "One patient's alert, with their vital signs"],
+      [heartSyncImg3, "Heart rate over the day"],
+      [heartSyncImg4, "Every patient's vital signs in one list"],
+    ],
     tech: ["React", "Node.js", "AWS Lambda", "DynamoDB", "IoT"],
     // demoVideo: "https://youtu.be/6YhSaUao1f4?si=dSnTL5-3waReyAkA",
   },
@@ -96,7 +165,13 @@ const projects = [
     category: "Web App",
     description:
       "A full-stack platform that helps friend groups plan and coordinate makan outings with ease, no more messy group chats.",
-    image: makanSimiImg,
+    images: [
+      [makanSimiImg, "A group food planner for friends in Singapore"],
+      [makanSimiImg2, "Everyone picks when they are free"],
+      [makanSimiImg3, "Then the areas they can meet in"],
+      [makanSimiImg4, "And the food they feel like eating"],
+      [makanSimiImg5, "Search places by budget, cuisine and area"],
+    ],
     tech: ["Vue.js", "Bootstrap", "Firebase", "Node.js"],
     demoVideo: "https://youtu.be/6YhSaUao1f4?si=dSnTL5-3waReyAkA",
   },
@@ -105,7 +180,13 @@ const projects = [
     category: "Web App",
     description:
       "A donation logistics system that automates food allocation between donors, charities, and recipients to reduce waste and improve outreach.",
-    image: cloudPantryImg,
+    images: [
+      [cloudPantryImg, "Each household's food, in the best delivery order"],
+      [cloudPantryImg2, "Who needs food, and what they can eat"],
+      [cloudPantryImg3, "What is in stock, soonest to expire first"],
+      [cloudPantryImg4, "What partner charities have to spare"],
+      [cloudPantryImg5, "Charities ask each other for food, and accept or reject"],
+    ],
     tech: [
       "React",
       "Tailwind CSS",
@@ -121,7 +202,13 @@ const projects = [
     category: "Web App",
     description:
       "Upload, crop, and auto-remove photo backgrounds to create ICA-compliant passport photos using OpenCV and U2-Net.",
-    image: clearPassImg,
+    images: [
+      [clearPassImg, "Before and after: a real result from the app"],
+      [clearPassImg2, "Removes the background and adds a new colour"],
+      [clearPassImg3, "Adjust brightness, contrast and saturation"],
+      [clearPassImg4, "Crop to the official passport size"],
+      [clearPassImg5, "Download the finished 35 × 45 mm photo"],
+    ],
     tech: [
       "React",
       "Spring Boot",
@@ -137,7 +224,11 @@ const projects = [
     category: "Hackathon",
     description:
       "An all-in-one platform to detect scams and misinformation — combining content analysis, scam alerts, and educational tools.",
-    image: infoguardImg,
+    images: [
+      [infoguardImg, "Paste a headline or message to check it"],
+      [infoguardImg2, "Home: latest alerts, scanner, quiz and reports"],
+      [infoguardImg3, "Checks fake news and deepfakes"],
+    ],
     tech: ["React Native", "Node.js", "Expo Go", "Firebase"],
     figmaUrl:
       "https://www.figma.com/proto/J7PYb6tOpbcfvtnhfij8r8/CODE_EXP-2025?node-id=134-3320&p=f&t=dtikBaHDJSUxFu3G-1&scaling=scale-down&content-scaling=fixed&page-id=11%3A4&starting-point-node-id=134%3A3320",
@@ -149,7 +240,12 @@ const projects = [
     category: "Hackathon",
     description:
       "A redesign of SMU’s bidding system with features like strategy toggles and mascot-assisted UX to help students manage their e$ more effectively.",
-    image: afterclassImg,
+    images: [
+      [afterclassImg, "Saved bid plans, from safe to balanced"],
+      [afterclassImg2, "See how long your e$ will last"],
+      [afterclassImg3, "Past bids: suggested against actual"],
+      [afterclassImg4, "Find courses by name, basket or past searches"],
+    ],
     tech: ["Figma", "UI/UX", "Product Design"],
     figmaUrl:
       "https://www.figma.com/proto/iUvrAvpnF1U8KagkvcCxGD/beforeclass-AfterClass-Design-Submission?node-id=3488-1582&p=f&t=IL3NEacPWlzX7nW6-1&scaling=min-zoom&content-scaling=fixed&page-id=1%3A593&starting-point-node-id=3488%3A1582&show-proto-sidebar=1",
@@ -160,7 +256,11 @@ const projects = [
     category: "Mobile App Design",
     description:
       "A mobile app that connects creative professionals in Singapore — enabling them to collaborate, showcase work, and find new opportunities.",
-    image: artifyImg,
+    images: [
+      [artifyImg, "Find creatives, then see their work"],
+      [artifyImg2, "Events to join and creatives to discover"],
+      [artifyImg3, "Chat to start working together"],
+    ],
     tech: ["Figma", "UI/UX", "Product Design"],
     demoVideo: "https://youtube.com/shorts/NQrLds2fOOs?feature=share",
     figmaUrl:
@@ -171,7 +271,12 @@ const projects = [
     category: "Mobile App Design",
     description:
       "A conceptual revamp of Cathay’s mobile app to improve booking experience, streamline membership, and adapt to changing user behaviors.",
-    image: cathayImg,
+    images: [
+      [cathayImg, "Home and student deals"],
+      [cathayImg2, "Cheaper weekday tickets for students"],
+      [cathayImg3, "Swipe right on films to pick one with friends"],
+      [cathayImg4, "Play a game with your ticket to win vouchers"],
+    ],
     tech: ["Figma", "UI/UX", "Product Design"],
     demoVideo: "https://youtube.com/shorts/NQrLds2fOOs?feature=share",
     figmaUrl:

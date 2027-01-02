@@ -321,9 +321,11 @@ Content panels use the proportions of a classic three-compartment cai fan box: o
 - Columns: `3fr 2fr`. The right column splits into two equal rows.
 - The gap between cells is the box wall: 12px (`wall`).
 - The panel's inner padding is 24px.
-- The large cell holds the main content (the description, the about statement). The two small cells hold supporting content (the screenshot and the links, or photos and a short fact).
+- The large cell holds the main content (the description, the about statement). The small cells hold supporting content (the links, or photos and a short fact).
 - Every section card has an × at its top right, which goes back to the overview, as Escape does. It stays in place while the card scrolls.
-- A project card shows only the cells it has something for. With no screenshot or no link, that cell is left out, with no placeholder text; with neither, the description takes the full width.
+- A project card shows only the cells it has something for. The picture comes first, across the whole card, with the description and links below it. With no picture or no link, it is left out, with no placeholder text; with no links, the description takes the full width.
+- **Project pictures** (`src/assets/shots`, 1280 × 800) show the real product, cleanly cut: one complete piece of the app (a card, chart, panel or whole screen), centred with the same margins on a pale tint of the project's price colour. Nothing overlaps, nothing is chopped off, and it is large enough to read. Phone apps show two whole phones side by side. Real screens only, with sample data.
+- **Browsing pictures:** every project with pictures has three to five. Picture 1 is the overview: the main selling point as a short headline over the best real screen. Each one after it shows a single feature, with no headline. Every picture has a short caption that says what it shows. Swipe, press the arrow buttons, or use the arrow keys once in the gallery. They are listed in `images` in `src/data/projects.js`. The maritime charts are redrawn from the project's own data.
 - Below 768px the grid becomes one column, large cell first.
 
 ### Spacing

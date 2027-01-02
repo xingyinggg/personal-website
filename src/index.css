@@ -184,13 +184,48 @@ h3 {
     .compartments.is-single {
       grid-template-columns: minmax(0, 1fr);
     }
-    /* a picture or links alone beside the text: as tall as it needs, not stretched */
+    /* links beside the text: as tall as they need, not stretched */
     .compartments > .cell:nth-child(2):last-child {
       align-self: start;
     }
-    .cell-big {
-      grid-row: span 2;
-    }
+  }
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    flex: none;
+    scroll-snap-align: start;
+    aspect-ratio: 16 / 10;
+  }
+  /* a project's pictures: one at a time, swiped sideways */
+  .gallery {
+    margin-bottom: var(--wall);
+  }
+  .gallery-strip {
+    display: flex;
+    overflow-x: auto;
+    border-radius: 18px;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .gallery-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .gallery-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    margin-top: 6px;
+    padding-left: 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .gallery-foot [aria-disabled="true"] {
+    opacity: 0.35;
   }
   .cell {
     background: var(--rice);
