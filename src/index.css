@@ -172,22 +172,95 @@ h3 {
     padding: 24px;
     box-shadow: 0 16px 40px -16px rgba(28, 27, 25, 0.3);
   }
-  .compartments {
-    display: grid;
-    gap: var(--wall);
-    grid-template-columns: minmax(0, 1fr);
+  /* a project in words: what it is, my part, then its tools and links in a row */
+  .project-info {
+    font-size: 16px;
+    line-height: 1.5;
   }
-  @media (min-width: 640px) {
-    .compartments {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  .my-part {
+    margin-top: 10px;
+    font-weight: 700;
+  }
+  .my-part-list {
+    margin-top: 2px;
+    padding-left: 18px;
+    list-style: disc;
+  }
+  .my-part-list li {
+    margin-top: 3px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .my-part-list li::marker {
+    color: var(--ink-soft);
+  }
+  /* an arrow: a 44px target, with a small circle inside it on hover or press */
+  .round-btn {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+  }
+  .round-btn::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 8px;
+    border-radius: inherit;
+    transition: background-color 0.2s;
+  }
+  /* only where there is a mouse: after a tap it would stay lit */
+  @media (hover: hover) {
+    .round-btn:hover::before {
+      background: var(--shade);
     }
-    .compartments.is-single {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    /* links beside the text: as tall as they need, not stretched */
-    .compartments > .cell:nth-child(2):last-child {
-      align-self: start;
-    }
+  }
+  .round-btn:active::before {
+    background: var(--ink);
+  }
+  .round-btn:active {
+    color: var(--styrofoam);
+  }
+  .project-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+  .project-foot > p:first-child {
+    flex: 1 1 200px;
+  }
+  .link-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1.5px solid var(--ink);
+    border-radius: 9999px;
+    font-size: 14px;
+    font-weight: 600;
+    transition:
+      background 0.3s,
+      color 0.3s;
+  }
+  /* a 44px target around the small pill */
+  .link-pill::after {
+    content: "";
+    position: absolute;
+    inset: -6px -3px;
+  }
+  .link-pill:hover {
+    background: var(--ink);
+    color: var(--styrofoam);
   }
   .shot {
     display: block;
@@ -199,7 +272,7 @@ h3 {
   }
   /* a project's pictures: one at a time, swiped sideways */
   .gallery {
-    margin-bottom: var(--wall);
+    margin-bottom: 6px;
   }
   .gallery-strip {
     display: flex;
@@ -218,7 +291,7 @@ h3 {
     justify-content: space-between;
     gap: 12px;
     min-height: 44px;
-    margin-top: 6px;
+    margin-top: 2px;
     padding-left: 4px;
     font-size: 15px;
     line-height: 1.4;
@@ -760,7 +833,7 @@ button.price.price-primary:hover {
 }
 .welcome-roles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 12px;
 }
@@ -928,7 +1001,21 @@ button.price.price-primary:hover {
   overflow: hidden;
   cursor: grab;
   user-select: none;
-  transition: transform 0.5s var(--spring);
+  transition:
+    transform 0.5s var(--spring),
+    height 0.25s ease-out;
+}
+/* a card under the top one is cut to its height: keep its edge blank, so no
+   half line of text peeks out */
+.ncard[aria-hidden="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 44px;
+  border: solid var(--shade);
+  border-width: 0 1px 1px;
+  border-radius: 0 0 6px 6px;
+  background: var(--rice);
 }
 /* while held, every card follows the drag directly */
 .deck.is-dragging .ncard {
@@ -959,6 +1046,34 @@ button.price.price-primary:hover {
 }
 .ncard-body {
   padding: 14px 16px 16px;
+}
+/* a recommendation on a job's card: the line that matters, and the whole letter */
+.letter {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule);
+}
+.letter blockquote {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.letter figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.letter .link-pill {
+  color: var(--ink);
+}
+.letter .link-pill:hover {
+  color: var(--styrofoam);
 }
 .deck-index {
   display: flex;

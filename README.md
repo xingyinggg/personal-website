@@ -5,7 +5,7 @@ Personal portfolio of Lau Xing Ying, Information Systems student at SMU.
 Live site → [lauxingying.vercel.app](https://lauxingying.vercel.app)
 
 The whole site is one open styrofoam cai fan box on a hawker table. Each dish
-is a section, and the labels in the 3D scene are the navigation.
+is a project, and the labels in the 3D scene are the navigation.
 
 ## Tech stack
 
@@ -24,6 +24,7 @@ is a section, and the labels in the 3D scene are the navigation.
 | `src/data/projects.js` | Project data |
 | `src/orbit.js`, `src/sound.js` | Camera orbit navigation, sound effects |
 | `public/audio/` | Sound clips |
+| `public/letters/` | Resume (`RESUME_URL`) and recommendation letters (`experience`), linked in `site.js` |
 | `DESIGN.md`, `PRODUCT.md` | Design system and product brief |
 
 ## Getting started

@@ -313,11 +313,11 @@ function ownsScroll(el, dx, dy) {
     : box.scrollWidth > box.clientWidth + 1;
 }
 
-/* The three kinds of work, matching the three roles on her card. */
+/* The three kinds of work. Every role looks for a mix of them. */
 const DISCIPLINE = {
   ai: ["AI & Data", "var(--grape)"],
   eng: ["Software engineering", "var(--bag-blue)"],
-  design: ["Product design", "var(--curry)"],
+  design: ["Product & business", "var(--curry)"],
 };
 const priceColour = (p) => DISCIPLINE[p.discipline][1];
 
@@ -516,13 +516,9 @@ const linksOf = (p) =>
   ].filter(([url]) => url);
 function ProjectLinks({ links }) {
   return (
-    <p className="flex flex-col gap-2 text-[16px] font-semibold">
+    <p className="flex flex-wrap gap-2">
       {links.map(([url, name]) => (
-        <Ext
-          key={name}
-          href={url}
-          className="link inline-flex items-center gap-1 w-fit"
-        >
+        <Ext key={name} href={url} className="link-pill">
           {name} <Arrow />
         </Ext>
       ))}
@@ -532,50 +528,53 @@ function ProjectLinks({ links }) {
 
 /* One project, in full. */
 function ProjectDetail({ p, children }) {
-  // only what the project has: no picture or no link means no box for it
+  // only what the project has: no picture, part or link means no space for it
   const links = linksOf(p);
   return (
     <div key={p.title} className="arrive-now">
-      <header className="mb-5">
+      <header className="mb-3">
         <h2 className="sign text-[clamp(26px,2.8vw,36px)]">{p.title}</h2>
-        <p className="swatch tick mt-3" style={{ "--c": priceColour(p) }}>
-          {DISCIPLINE[p.discipline][0]}, {p.category}
-        </p>
-        {p.status && <p className="label mt-2 text-ink-soft">{p.status}</p>}
-        {p.achievement && (
-          <p className="mt-2">
-            <span className="award">{p.achievement}</span>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <p className="swatch tick" style={{ "--c": priceColour(p) }}>
+            {DISCIPLINE[p.discipline][0]}, {p.category}
           </p>
-        )}
-        {p.sponsor && (
-          <p className="label mt-2 text-ink-soft">Sponsor: {p.sponsor}</p>
-        )}
+          {p.achievement && <span className="award">{p.achievement}</span>}
+          {p.status && <p className="label text-ink-soft">{p.status}</p>}
+          {p.sponsor && (
+            <p className="label text-ink-soft">Sponsor: {p.sponsor}</p>
+          )}
+        </div>
       </header>
       {p.images && <Gallery p={p} />}
-      <div className={`compartments ${links.length ? "" : "is-single"}`}>
-        <div className="cell">
-          <p className="text-[16px] leading-[1.6]">{p.description}</p>
-          <p className="mt-4 pt-4 rule-t text-[14px] leading-[1.5] text-ink-soft">
+      <div className="cell project-info">
+        <p>{p.description}</p>
+        {p.part && (
+          <>
+            <h3 className="my-part">My part</h3>
+            <ul className="my-part-list">
+              {p.part.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        <div className="project-foot">
+          <p className="text-[14px] leading-[1.4] text-ink-soft">
             {p.tech.join(", ")}
           </p>
+          {links.length > 0 && <ProjectLinks links={links} />}
         </div>
-        {links.length > 0 && (
-          <div className="cell">
-            <ProjectLinks links={links} />
-          </div>
-        )}
       </div>
       {children}
     </div>
   );
 }
 
-const roundButton =
-  "grid place-items-center w-11 h-11 rounded-full hover:bg-ink hover:text-styrofoam transition-colors duration-300";
+const roundButton = "round-btn";
 
 /* The Projects stop: every project as a list, or one of them opened from it. */
 function Projects({ menu, open, setOpen, onFeatured, box }) {
-  const { featured, sides, moreWork, all: ALL } = menu;
+  const { featured, sides, all: ALL } = menu;
   const [only, setOnly] = useState(null); // a discipline to show, or null for all
   const p = open == null ? null : ALL[open];
   // a project opens at its top, and the list comes back where it was left
@@ -587,7 +586,7 @@ function Projects({ menu, open, setOpen, onFeatured, box }) {
   if (p)
     return (
       <ProjectDetail p={p}>
-        <div className="mt-4 flex items-center justify-between gap-3">
+        <div className="mt-2 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setOpen(null)}
@@ -619,7 +618,7 @@ function Projects({ menu, open, setOpen, onFeatured, box }) {
   const keep = (x) => !only || x.discipline === only;
   const groups = [
     ["Featured", featured.filter(keep)],
-    ["More projects", [...sides, ...moreWork].filter(keep)],
+    ["More projects", sides.filter(keep)],
   ].filter(([, list]) => list.length);
   const chip = (key, label, count, c) => (
     <button
@@ -638,7 +637,7 @@ function Projects({ menu, open, setOpen, onFeatured, box }) {
   );
   return (
     <>
-      <PanelTitle sub="A showcase of my work in product, data and software engineering.">
+      <PanelTitle sub="A showcase of my work in product, business, data and software.">
         All Projects
       </PanelTitle>
       {/* one chip per kind of work: they filter the list and double as the colour key */}
@@ -826,6 +825,19 @@ function Experience({ start = 0 }) {
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // the stack is only as tall as the top card needs: a job with a letter is
+  // taller than the rest, and would otherwise stretch them all to its height
+  const deck = useRef(null);
+  const [tall, setTall] = useState(null);
+  useLayoutEffect(() => {
+    const parts = [...deck.current.children[top].children];
+    const fit = () => setTall(parts.reduce((h, x) => h + x.offsetHeight, 0));
+    fit();
+    const ro = new ResizeObserver(fit); // the fonts, or the card, changed size
+    parts.forEach((x) => ro.observe(x));
+    return () => ro.disconnect();
+  }, [top]);
+
   const deal = (dir, side = 1) => {
     if (flung) return;
     if (dir < 0) return setTop((t) => (t + n - 1) % n);
@@ -889,6 +901,7 @@ function Experience({ start = 0 }) {
     <>
       <PanelTitle>Experience</PanelTitle>
       <div
+        ref={deck}
         className={`deck ${drag ? "is-dragging" : ""}`}
         tabIndex={0}
         role="group"
@@ -909,8 +922,9 @@ function Experience({ start = 0 }) {
             <article
               key={`${e.org}-${e.period}`}
               className="ncard"
-              style={{ zIndex: n - pos, transform }}
+              style={{ zIndex: n - pos, transform, height: tall ?? undefined }}
               aria-hidden={!lead}
+              inert={!lead}
               {...(lead ? grip : {})}
             >
               <div className="ncard-band">
@@ -924,6 +938,25 @@ function Experience({ start = 0 }) {
                 <p className="mt-2 text-[15px] leading-[1.55] text-ink-soft">
                   {e.text}
                 </p>
+                {e.letter && (
+                  <figure className="letter">
+                    <blockquote>“{e.letter.quote}”</blockquote>
+                    <figcaption>
+                      <span>
+                        <b>{e.letter.by}</b>, {e.letter.title}
+                      </span>
+                      {/* a press here opens the letter: it is not a deal */}
+                      <span
+                        className="contents"
+                        onPointerDown={(ev) => ev.stopPropagation()}
+                      >
+                        <Ext href={e.letter.file} className="link-pill">
+                          Recommendation letter <Arrow />
+                        </Ext>
+                      </span>
+                    </figcaption>
+                  </figure>
+                )}
               </div>
             </article>
           );

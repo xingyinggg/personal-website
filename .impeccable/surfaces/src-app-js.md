@@ -7,9 +7,9 @@ related_targets: []
 
 # Surface: portfolio home (src/App.js), single full-screen scene
 
-Mode: Experience (portfolio). Audience: PM/SWE recruiters. Action: email or open resume. Proof: nine dishes = nine real projects, plus two more in the list; experience written on the lid. Constraint: all copy verbatim. The visual system is in DESIGN.md.
+Mode: Experience (portfolio). Audience: recruiters for PM, business analyst, data & AI and SWE roles. Action: email or open resume. Proof: nine dishes = nine real projects, one each; experience written on the lid. Constraint: all copy verbatim. The visual system is in DESIGN.md.
 
-Mapping (confirmed by user, 2026-11-15): curry chicken = AI Contract Review Platform, sweet and sour pork = Infoguard, fried chicken = TaskAllinOne, french bean = MaritimeRiskCare, cabbage = CloudPantry, eggplant = HeartSync, tomato egg = MakanSimi, steamed egg = ClearPass, egg tofu = AfterClass Hackathon UI. Artify and Cathay sit in the Projects list without a dish. Rice = About, curry and sambal pots = Skills, inside of the lid = Experience, red bag = Contact, QR stand = LinkedIn, voucher slip = Resume (Google Drive).
+Mapping of projects to dishes: see DESIGN.md (revised with the user, 2027-01-02). Rice = About, curry and sambal pots = Skills, inside of the lid = Experience, red bag = Contact, QR stand = LinkedIn, voucher slip = Resume (Google Drive).
 
 ## Direction contract
 

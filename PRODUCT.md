@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Recruiters and hiring managers for product management and software engineering roles (internships Fall 2026 / Spring 2027, full-time July 2027). They skim fast, often from a job application or LinkedIn link, and need to understand who Xing Ying is, see real projects and experience, then act.
+Recruiters and hiring managers for product management, business analyst, data & AI, and software engineering roles (internships Spring 2027, full-time July 2027). Product, business and data come first. They skim fast, often from a job application or LinkedIn link, and need to understand who Xing Ying is, see real projects and experience, then act.
 
 ## Product Purpose
 
@@ -16,11 +16,11 @@ Personal portfolio of Lau Xing Ying, Year 4 Information Systems student at SMU, 
 
 ## Positioning
 
-Sits between product and engineering: ships full-stack apps and also shapes product strategy (Shopee BPM intern, MindFlex full-stack intern, SMU Ellipsis VP), with hackathon results (DSTA CODE_EXP 2025 Finalist, AfterClass 6th place).
+Sits between product and engineering: ships full-stack apps and also shapes product strategy (Shopee PM and BPM intern, MindFlex full-stack intern, SMU Ellipsis VP), with hackathon results (DSTA CODE_EXP 2025 Finalist, AfterClass 6th place).
 
 ## Operating Context
 
-React (CRA) + Tailwind single-page site with a React Three Fiber scene on the first screen. All projects live on the home page; `/projects` redirects there. Primary actions: email (lauxingying@gmail.com), resume (Google Drive link), LinkedIn, GitHub.
+React (CRA) + Tailwind single-page site with a React Three Fiber scene on the first screen. All projects live on the home page; `/projects` redirects there. Primary actions: email (lauxingying@gmail.com), resume (PDF on the site), LinkedIn, GitHub.
 
 ## Capabilities and Constraints
 
@@ -38,7 +38,7 @@ React (CRA) + Tailwind single-page site with a React Three Fiber scene on the fi
 - Cuteness level follows `colourscheme-cutevibe.png` (bright, flat, friendly colour).
 - No mascot or character: the food is the personality.
 - The scene is real interactive 3D with animation, not an illustration.
-- The resume link points to Google Drive; the PDF in `src/` is not published because it carries her phone number.
+- The resume is `public/letters/lauxingying-resume.pdf`, opened straight from the site. To update it, replace the file.
 - Visual references chosen by the user live in `design/refs/`:
   - `3d-label-overallbigpicture.png`: one 3D scene as the whole site, with labels on its parts.
   - `animated-moving.png`: a 3D object that animates as the page moves.
@@ -48,8 +48,9 @@ React (CRA) + Tailwind single-page site with a React Three Fiber scene on the fi
 ## Evidence on Hand
 
 - Portrait: `src/assets/me.png`; about photos `src/assets/about1-4`.
-- Project screenshots in `src/assets/*.png`, one per project in `projects.js`.
-- No testimonials, metrics, or press exist; none may be invented.
+- Project pictures in `src/assets/shots/`, three to five per project in `projects.js`.
+- One recommendation letter, from the Shopee Business Product Management internship: `public/letters/shopee-business-pm.pdf`. Quote it word for word. No other testimonials, metrics or press may be invented.
+- Nine projects are shown, each its own dish; the rest are marked `hidden` in `projects.js`.
 
 ## Product Principles
 

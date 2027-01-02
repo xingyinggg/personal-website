@@ -174,25 +174,26 @@ Every dish is one real project. Nothing in the scene is decoration that leads no
 
 The box holds the three featured projects of the role picked in the welcome (Product Manager until someone picks), and changing the role drops the new dishes in. They are served large and heaped over a full bed of rice, with grains showing under and between them. They are the stars of the scene and the first three stops after the overview. The other projects are side dishes: six small white plates in a row along the front of the table, like a stall's display. Clicking a plate opens that project. Pressing the curry pot sends its ladle over the box to pour in a zigzag, the curry appearing along its path; pressing the sambal pot sends its spoon to drop one spoonful in the corner. Each goes back to its pot afterwards, and the sound plays as the sauce lands. With motion reduced, the sauce is simply there. A "Reset the box" control appears once a sauce has been added and takes it off again.
 
-| Dish                | Projects served as it                  |
-| ------------------- | -------------------------------------- |
-| Sweet and sour pork | AI Contract Review Platform            |
-| Tomato egg          | TaskAllinOne                           |
-| Eggplant            | HeartSync                              |
-| Steamed egg         | ClearPass (in a bowl)                  |
-| Egg tofu            | AfterClass Hackathon UI                |
-| Cabbage             | MaritimeRiskCare, Little Island        |
-| Curry chicken       | Infoguard, Portfolio Website           |
-| Fried chicken       | MakanSimi, A/B Test Analyser           |
-| French bean         | CloudPantry, UAT Test Case Generator   |
+| Dish                | Project                     |
+| ------------------- | --------------------------- |
+| Sweet and sour pork | AI Contract Review Platform |
+| Fried chicken       | A/B Test Analyser           |
+| French bean         | UAT Test Case Generator     |
+| Curry chicken       | CloudPantry                 |
+| Cabbage             | MaritimeRiskCare            |
+| Egg tofu            | AfterClass Hackathon UI     |
+| Tomato egg          | TaskAllinOne                |
+| Eggplant            | Infoguard                   |
+| Steamed egg         | Little Island (in a bowl)   |
 
-| Role              | In the box                                                          |
-| ----------------- | ------------------------------------------------------------------- |
-| Product Manager   | A/B Test Analyser, UAT Test Case Generator, AfterClass Hackathon UI |
-| AI Engineer       | AI Contract Review Platform, UAT Test Case Generator, MaritimeRiskCare |
-| Software Engineer | Little Island, Portfolio Website, TaskAllinOne                      |
+| Role              | In the box                                                       |
+| ----------------- | ---------------------------------------------------------------- |
+| Product Manager   | A/B Test Analyser, AI Contract Review Platform, AfterClass       |
+| Business Analyst  | UAT Test Case Generator, CloudPantry, AI Contract Review Platform |
+| Data & AI         | A/B Test Analyser, MaritimeRiskCare, AI Contract Review Platform |
+| Software Engineer | TaskAllinOne, AI Contract Review Platform, CloudPantry           |
 
-A project keeps its dish for every role. There are more projects than dishes, so some share one, and two that share are never on the same role's table. The tables live in `MENU` in `src/data/site.js`.
+Nine projects, nine dishes: each project has its own dish, for every role, and no dish is shared. Every role shows the same nine, arranged to suit it. The tables live in `MENU` in `src/data/site.js`. Other projects stay in `projects.js` marked `hidden` and appear nowhere on the site.
 
 **The Real Food Rule.** Dishes follow `design/refs/caifan-dishes.png`, not clean geometry. Pieces are irregular and uneven in size, they pile up and overlap, and sauce pools under them and runs between them. Sauces and glazes are glossy: a soft highlight from the one scene light. Vegetables are a little translucent where they are thin.
 
@@ -245,7 +246,7 @@ The palette is taken from the stall: the white of the box, the two sauces, the v
 
 ### The food and sauces
 
-- **Curry Orange** (curry): the curry pot, the product design colour, and warm highlights. Ink text is allowed on it.
+- **Curry Orange** (curry): the curry pot, the product & business colour, and warm highlights. Ink text is allowed on it.
 - **Sambal Red** (sambal): the sambal pot, the name card and sticker bands, and award badges. Styrofoam text is allowed on it.
 - **Kangkong Green** (kangkong): the vegetables. It is a swatch colour only.
 - **Kangkong Deep** (kangkong-deep): the green used whenever green carries text, such as an achievement line.
@@ -266,13 +267,13 @@ The palette is taken from the stall: the white of the box, the two sauces, the v
 
 ### Named rules
 
-**The Kind Of Work Rule.** Colour answers the one question a recruiter brings: what kind of work is this? The three kinds match the three roles on her card. Every project carries a small square in its colour: **grape for AI & data**, **bag blue for software engineering**, **curry for product design**. The kind is also always written as a word beside it (in lists and project cards), so colour is never the only signal. The same three colours mark the six tasks in the Skills card (see Skills card), because each task is one of the three kinds of work. Nothing else is colour-coded: sections carry no square, "featured" is shown by size and order (the box, the top of the list), and an award is spelled out in a sambal badge ("Finalist", "6th Place"), with the full award name in the project card.
+**The Kind Of Work Rule.** Colour answers the one question a recruiter brings: what kind of work is this? Every role looks for a mix of them. Every project carries a small square in its colour: **grape for AI & data**, **bag blue for software engineering**, **curry for product & business**. The kind is also always written as a word beside it (in lists and project cards), so colour is never the only signal. The same three colours mark the six tasks in the Skills card (see Skills card), because each task is one of the three kinds of work. Nothing else is colour-coded: sections carry no square, "featured" is shown by size and order (the box, the top of the list), and an award is spelled out in a sambal badge ("Finalist", "6th Place"), with the full award name in the project card.
 
 | Kind of work         | Colour   | Projects                                                                |
 | -------------------- | -------- | ----------------------------------------------------------------------- |
-| AI & Data            | grape    | AI Contract Review Platform, UAT Test Case Generator, A/B Test Analyser, ClearPass, MaritimeRiskCare |
-| Software engineering | bag-blue | TaskAllinOne, Little Island, Portfolio Website, MakanSimi, CloudPantry, HeartSync, Infoguard |
-| Product design       | curry    | AfterClass Hackathon UI, Artify, Cathay Cineplex Digital Transformation |
+| AI & Data            | grape    | AI Contract Review Platform, A/B Test Analyser, MaritimeRiskCare |
+| Software engineering | bag-blue | TaskAllinOne, CloudPantry, Infoguard, Little Island |
+| Product & business   | curry    | UAT Test Case Generator, AfterClass Hackathon UI |
 
 **The Flat Colour Rule.** Every colour is used flat. A region is one colour edge to edge. There are no gradients, tints or translucent overlays. The one exception is in the 3D scene: sauces, glazes and the plastic bag are glossy, which is how they look in real life.
 
@@ -321,9 +322,9 @@ Content panels use the proportions of a classic three-compartment cai fan box: o
 - Columns: `3fr 2fr`. The right column splits into two equal rows.
 - The gap between cells is the box wall: 12px (`wall`).
 - The panel's inner padding is 24px.
-- The large cell holds the main content (the description, the about statement). The small cells hold supporting content (the links, or photos and a short fact).
+- The large cell holds the main content (the description, the about statement). The small cells hold supporting content (photos and a short fact).
 - Every section card has an × at its top right, which goes back to the overview, as Escape does. It stays in place while the card scrolls.
-- A project card shows only the cells it has something for. The picture comes first, across the whole card, with the description and links below it. With no picture or no link, it is left out, with no placeholder text; with no links, the description takes the full width.
+- A project card shows only what it has. The award sits beside the category. The picture comes first, then one full-width cell: the description, "My part" as a short list of what Xing Ying did, and a last row with the tools on the left and the links as small outlined pills on the right. The links never get a cell of their own, which leaves a hole beside the text. Anything missing is left out, with no placeholder text.
 - **Project pictures** (`src/assets/shots`, 1280 × 800) show the real product, cleanly cut: one complete piece of the app (a card, chart, panel or whole screen), centred with the same margins on a pale tint of the project's price colour. Nothing overlaps, nothing is chopped off, and it is large enough to read. Phone apps show two whole phones side by side. Real screens only, with sample data.
 - **Browsing pictures:** every project with pictures has three to five. Picture 1 is the overview: the main selling point as a short headline over the best real screen. Each one after it shows a single feature, with no headline. Every picture has a short caption that says what it shows. Swipe, press the arrow buttons, or use the arrow keys once in the gallery. They are listed in `images` in `src/data/projects.js`. The maritime charts are redrawn from the project's own data.
 - Below 768px the grid becomes one column, large cell first.
@@ -491,7 +492,7 @@ The one label style in the scene, after a stall's price card. Sections, projects
 
 ### Projects list
 
-- Filter chips at the top, one per discipline with its square and count ("AI & data 3 · Software engineering 5 · Product design 3"), plus "All". They double as the colour key.
+- Filter chips at the top, one per discipline with its square and count ("AI & Data 3 · Software engineering 4 · Product & business 2"), plus "All". They double as the colour key.
 - Two groups, Featured then More projects; a filter hides the rows of other disciplines and any group left empty.
 
 ### Experience card
@@ -501,6 +502,8 @@ The four jobs as a stack of name cards, the same kind of card as the one inside 
 - **Each card:** rice white, 6px radius, a 1px shade edge, about the proportions of a real name card. A sambal-red band across the top holds the organisation in the display face (styrofoam white) and the dates in Sometype Mono on the right. Below it: the role in the heading face and the description in full, exactly as written.
 - **The stack:** the top card lies flat; the three under it peek out below, each a few pixels lower, slightly smaller and tilted a degree or two either way.
 - **Dealing:** the top card follows a drag or swipe either way, and the card under it rises into place as it goes. Let go past about 80px and the top card is thrown off that side to the back of the stack; let go sooner and it springs back. A click or tap, or →, throws it to the right; ← brings the last one back. The arrow keys work as soon as the card opens, with no click first. After the last job → goes on to the next stop, and before the first ← goes back to the previous one.
+- **Recommendation:** a job can carry a letter (`letter` in `src/data/site.js`, the PDF in `public/letters/`). Under the description, after a dashed rule: one line from it, word for word, then who wrote it and a small outlined pill that opens the whole letter. A job without one shows nothing, and no letter is shown before its writer has approved it.
+- **Height:** the stack is only as tall as the top card needs, so a job with a letter never stretches the others.
 - **Index row:** under the stack, one price-card button per job (44px tall) with its dates in Sometype Mono ("Sep 2026–Dec 2026"), newest first. Pressing one brings that card to the top; the job on top has its button filled ink. Every job is always one press away.
 - **Focus:** no ring round the stack, which would frame the cards in black; while it has keyboard focus, the hint line under it ("Drag the top card either way, click it, or use ← →") turns ink and semibold instead.
 - **Access:** the stack takes focus and answers ← →; only the top card is exposed to screen readers, and each index button names the role and organisation.
@@ -511,7 +514,7 @@ The four jobs as a stack of name cards, the same kind of card as the one inside 
 The recruiter says what the job needs, and the skills answer.
 
 - **The counter:** the card opens with a sambal-red block across its full width, with the 18px corners of a compartment cell, like the band on the name cards. On it: "What does the job need?" in the display face, styrofoam white, and the six tasks as price cards. It is the card's header; "Skills & Expertise" follows lower down, above the skills.
-- **The six tasks**, in this order, from product to code: Shape a product, Run experiments, Make sense of data, Add AI to a product, Build an app, Ship it. Each is a price card: rice white, 3px radius, Sometype Mono, with a mark for its kind of work: curry for the first two, grape for the next two, bag blue for the last two.
+- **The six tasks**, in this order, from product to code: Define what to build, Run experiments, Make sense of data, Add AI to a product, Build an app, Ship it. Each is a price card: rice white, 3px radius, Sometype Mono, with a mark for its kind of work: curry for the first two, grape for the next two, bag blue for the last two.
 - **On narrow phones** (under 480px) the six tasks sit in two columns at 12px, and the counter's title drops to 20px, so the counter takes well under half the sheet.
 - **Telling a pair apart:** the first task of each colour (the one nearer product) has a square mark; the second has a circle. The same shape follows the task everywhere: in the shortlist dots, and in the underline of the skills it brings (solid for a square, dotted for a circle). So the six tasks never rely on colour alone.
 - **Picking:** any number can be picked, and pressing again unpicks. A picked card turns ink with styrofoam text, lifts 2px and tilts about 1.5 degrees (alternating left and right), and its square grows slightly. A styrofoam ring marks it on the red.
@@ -542,7 +545,7 @@ The content panel that opens when the camera reaches a stop.
 ### Lid name card (Experience)
 
 - The lid itself stays plain styrofoam, as on a real box. Inside it sits a name card in the proportions of a real one (90 × 54 mm), the kind a hawker hands across the counter.
-- **Band:** a sambal-red band across the top: "Xing Ying" in the display face in styrofoam white, and under it her roles ("Product Manager, AI Engineer, Software Engineer") as a small uppercase label. Where the full roles cannot fit at the size the card is shown, they become "Product, Engineering".
+- **Band:** a sambal-red band across the top: "Xing Ying" in the display face in styrofoam white, and under it her roles ("Product Manager, Business Analyst, Data & AI Analyst, Software Engineer") as a small uppercase label. Where the full roles cannot fit, they become "Product, business, data, software" (`ROLES_SHORT`).
 - **Jobs:** the four roles listed like a menu, one per row with a dashed rule between: the role on the left in the heading face, the organisation on the right. On the card only, the long titles are shortened to fit one row ("PM Intern", "Business PM Intern", "Full-Stack Dev Intern"); the Experience card keeps them in full, with dates and descriptions.
 - **Foot:** her email and LinkedIn (linkedin.com/in/lauxingying) in Sometype Mono, one at each end. If the LinkedIn address would crowd the email, it is left off.
 - It is printed into the scene at about four times the size it ever covers on screen: sharp up close, lit like paper, and hidden by the foam whenever the lid is turned away. It sits inside the lid's recess with a margin of foam all round.

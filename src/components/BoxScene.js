@@ -5,7 +5,7 @@ import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferG
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import qrcode from "qrcode-generator";
-import { EMAIL, LID_ROLE, LINKEDIN, ROLES, experience } from "../data/site";
+import { EMAIL, LID_ROLE, LINKEDIN, ROLES, ROLES_SHORT, experience } from "../data/site";
 import { ORBIT } from "../orbit";
 
 /* ── palette (matches DESIGN.md) ── */
@@ -841,7 +841,7 @@ function drawCard(ctx, w, h) {
   ctx.font = `700 ${0.6 * em}px ${BODY}`;
   spaced(ctx, 0.06 * 0.6 * em);
   const full = ROLES.join(", ").toUpperCase();
-  const roles = ctx.measureText(full).width <= w - 2 * side ? full : "PRODUCT, ENGINEERING";
+  const roles = ctx.measureText(full).width <= w - 2 * side ? full : ROLES_SHORT.toUpperCase();
   ctx.fillText(roles, side, bandH - 0.65 * em);
   spaced(ctx, 0);
 

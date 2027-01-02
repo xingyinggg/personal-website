@@ -50,7 +50,11 @@ import cathayImg2 from "../assets/shots/cathay-2.webp";
 import cathayImg3 from "../assets/shots/cathay-3.webp";
 import cathayImg4 from "../assets/shots/cathay-4.webp";
 
-/* `images`: each picture and its caption. The first is the overview,
+/* `hidden`: kept here, but not shown anywhere on the site. To bring one back,
+   remove the line, then give it a dish and a place on each role's table in
+   site.js.
+   `part`: what Xing Ying did, one line each.
+   `images`: each picture and its caption. The first is the overview,
    with the project's main selling point as its headline; the rest show one
    feature each. */
 const projects = [
@@ -59,13 +63,23 @@ const projects = [
     category: "Shopee Internal Tool",
     description:
       "An AI tool that turns uploaded A/B test data into a full rollout analysis with insights. Product managers used to do this by hand with pivot tables in 1 to 2 hours, and now it takes about 2 minutes. Completed and integrated with the company's internal tools.",
+    part: [
+      "Built it as a Claude skill: a product manager uploads the test data and answers a few questions",
+      "Turns the results into a full rollout analysis, with the insights behind it",
+      "Connected it to the team's internal sites through MCP",
+    ],
     tech: ["Claude Skills", "MCP", "A/B Testing"],
   },
   {
     title: "UAT Test Case Generator",
     category: "Shopee Internal Tool",
     description:
-      "An AI tool that turns a Product Requirements Document (PRD) into UAT test cases, with Figma screenshots of the expected behaviour. Previously, writing them took 1 to 2 hours and it now takes about 2 minutes. Completed and integrated with the company's internal tools.",
+      "An AI tool that turns a Product Requirements Document (PRD) into UAT test cases, with Figma screenshots of the expected behaviour. Previously, writing them took 1 to 2 hours and it now takes about 3 minutes. Completed and integrated with the company's internal tools.",
+    part: [
+      "Built it as a Claude skill that reads the PRD and a few details about the feature",
+      "Writes the test cases needed before a rollout",
+      "Adds screenshots of the expected behaviour from Figma, through MCP",
+    ],
     tech: ["Claude Skills", "MCP", "Figma"],
   },
   {
@@ -74,8 +88,16 @@ const projects = [
     status: "In progress",
     description:
       "A cosy island game for short daily sessions on a phone or laptop: harvest wood, complete daily quests, decorate, expand the land and welcome animals.",
+    part: [
+      "My own project, from the game design document to the live game",
+      "Designed the daily loop: three quests, a shop and a growing island, with no penalty for missing a day",
+      "Built the 3D world: day and night, water, and animals that find their own way around",
+    ],
     images: [
-      [littleIslandImg, "A small island that gives you something to do each day"],
+      [
+        littleIslandImg,
+        "A small island that gives you something to do each day",
+      ],
       [littleIslandImg2, "Three new quests a day, with a gift for finishing"],
       [littleIslandImg3, "Spend stars on trees, decor, buildings and land"],
       [littleIslandImg4, "Edit mode: move things around to design the island"],
@@ -85,6 +107,7 @@ const projects = [
   },
   {
     title: "Portfolio Website",
+    hidden: true,
     category: "Web App",
     description:
       "This website, designed and built as one interactive 3D scene that works with a mouse, a keyboard or touch.",
@@ -102,8 +125,14 @@ const projects = [
     sponsor: "AITHENA",
     description:
       "An AI-powered contract review platform with document ingestion, OCR, classification and structured clause extraction, combining rule-based validation with LLM analysis and masking PII before external LLM calls.",
+    part: [
+      "Defined the product requirements and the UI, and analysed the user testing survey",
+      "Built LLM checks for pay, leave and missing terms, and measured them on labelled contracts",
+      "Worked on extraction: reading Word files and splitting a contract into clauses",
+      "Found and masked personal data before anything reaches the LLM",
+    ],
     images: [
-      [aithenaImg, "The contract on the left, every problem found on the right"],
+      [aithenaImg, "The contract, with every problem listed beside it"],
       [aithenaImg2, "Finds a clause that breaks the law and suggests a fix"],
       [aithenaImg3, "Spots what is missing and drafts the clause to add"],
       [aithenaImg4, "Scores the contract on pay, leave, notice and hours"],
@@ -125,6 +154,14 @@ const projects = [
     category: "Web App",
     description:
       "A full-stack task and project management platform for HR, Manager and Staffs to manage their work and collaborate effectively.",
+    part: [
+      "Scrum Master: led how the team planned and delivered the work",
+      "Projects: creating and managing them, from the database to the screen",
+      "Assignment: who each task belongs to, with unassigned ones flagged",
+      "Notifications: an alert when a task is assigned, and before it is due",
+      "Deadlines: overdue and upcoming tasks highlighted",
+      "Testing: unit and integration tests, with 86% unit test coverage",
+    ],
     images: [
       [taskAllinOneImg, "The dashboard: what is active, overdue and coming up"],
       [taskAllinOneImg2, "The month's tasks on one calendar"],
@@ -138,6 +175,11 @@ const projects = [
     category: "Data Analytics",
     description:
       "A data mining project to examine maritime risk in terms of weather, piracy incidents and vessel collisions.",
+    part: [
+      "Weather data pipeline: matched ship positions with waves, currents and wind",
+      "Exploratory analysis: cleaning, clustering, and patterns by time and place",
+      "Models: compared Random Forest, XGBoost, Logistic Regression and Decision Tree to classify weather risk",
+    ],
     images: [
       [maritimeRiskCareImg, "Where: three zones had 78% of all pirate attacks"],
       [maritimeRiskCareImg2, "When: attacks peaked in 2000 and 2010"],
@@ -148,6 +190,7 @@ const projects = [
   },
   {
     title: "HeartSync",
+    hidden: true,
     category: "Web App",
     description:
       "An AWS cloud-based health monitoring system that collects, analyses, and visualizes real-time heart rate data from wearable devices to provide insights and alerts for users.",
@@ -158,10 +201,10 @@ const projects = [
       [heartSyncImg4, "Every patient's vital signs in one list"],
     ],
     tech: ["React", "Node.js", "AWS Lambda", "DynamoDB", "IoT"],
-    // demoVideo: "https://youtu.be/6YhSaUao1f4?si=dSnTL5-3waReyAkA",
   },
   {
     title: "MakanSimi",
+    hidden: true,
     category: "Web App",
     description:
       "A full-stack platform that helps friend groups plan and coordinate makan outings with ease, no more messy group chats.",
@@ -180,12 +223,20 @@ const projects = [
     category: "Web App",
     description:
       "A donation logistics system that automates food allocation between donors, charities, and recipients to reduce waste and improve outreach.",
+    part: [
+      "Built the route service, from a list of households to one delivery order",
+      "Turned addresses into map points, then compared driving distances using OneMap",
+      "Ordered the stops from the charity outwards, always to the nearest one next",
+    ],
     images: [
       [cloudPantryImg, "Each household's food, in the best delivery order"],
       [cloudPantryImg2, "Who needs food, and what they can eat"],
       [cloudPantryImg3, "What is in stock, soonest to expire first"],
       [cloudPantryImg4, "What partner charities have to spare"],
-      [cloudPantryImg5, "Charities ask each other for food, and accept or reject"],
+      [
+        cloudPantryImg5,
+        "Charities ask each other for food, and accept or reject",
+      ],
     ],
     tech: [
       "React",
@@ -199,9 +250,16 @@ const projects = [
   },
   {
     title: "ClearPass",
+    hidden: true,
     category: "Web App",
     description:
       "Upload, crop, and auto-remove photo backgrounds to create ICA-compliant passport photos using OpenCV and U2-Net.",
+    part: [
+      "Face detection, to place the crop",
+      "Plain background colours",
+      "Cropping to official passport sizes",
+      "Downloading the finished photo",
+    ],
     images: [
       [clearPassImg, "Before and after: a real result from the app"],
       [clearPassImg2, "Removes the background and adds a new colour"],
@@ -223,7 +281,11 @@ const projects = [
     title: "Infoguard",
     category: "Hackathon",
     description:
-      "An all-in-one platform to detect scams and misinformation — combining content analysis, scam alerts, and educational tools.",
+      "An all-in-one platform to detect scams and misinformation, combining content analysis, scam alerts, and educational tools.",
+    part: [
+      "Notifications: asking permission, registering the phone and receiving alerts",
+      "Set up the app's first screens, routing and navigation bar",
+    ],
     images: [
       [infoguardImg, "Paste a headline or message to check it"],
       [infoguardImg2, "Home: latest alerts, scanner, quiz and reports"],
@@ -240,6 +302,12 @@ const projects = [
     category: "Hackathon",
     description:
       "A redesign of SMU’s bidding system with features like strategy toggles and mascot-assisted UX to help students manage their e$ more effectively.",
+    part: [
+      "Redesigned the bidding screens in Figma",
+      "Saved bid plans, from safe to balanced, each with a confidence level",
+      "A graph that shows how long the e$ will last",
+      "A bid history that compares suggested and actual bids",
+    ],
     images: [
       [afterclassImg, "Saved bid plans, from safe to balanced"],
       [afterclassImg2, "See how long your e$ will last"],
@@ -253,9 +321,10 @@ const projects = [
   },
   {
     title: "Artify",
+    hidden: true,
     category: "Mobile App Design",
     description:
-      "A mobile app that connects creative professionals in Singapore — enabling them to collaborate, showcase work, and find new opportunities.",
+      "A mobile app that connects creative professionals in Singapore, enabling them to collaborate, showcase work, and find new opportunities.",
     images: [
       [artifyImg, "Find creatives, then see their work"],
       [artifyImg2, "Events to join and creatives to discover"],
@@ -268,9 +337,10 @@ const projects = [
   },
   {
     title: "Cathay Cineplex Digital Transformation",
+    hidden: true,
     category: "Mobile App Design",
     description:
-      "A conceptual revamp of Cathay’s mobile app to improve booking experience, streamline membership, and adapt to changing user behaviors.",
+      "A conceptual revamp of Cathay's mobile app to improve booking experience, streamline membership, and adapt to changing user behaviors.",
     images: [
       [cathayImg, "Home and student deals"],
       [cathayImg2, "Cheaper weekday tickets for students"],
@@ -278,7 +348,6 @@ const projects = [
       [cathayImg4, "Play a game with your ticket to win vouchers"],
     ],
     tech: ["Figma", "UI/UX", "Product Design"],
-    demoVideo: "https://youtube.com/shorts/NQrLds2fOOs?feature=share",
     figmaUrl:
       "https://www.figma.com/proto/lWnMS45ZyJqTSjPf2r5ndo/Cathay?node-id=354-4650&p=f&t=VjfJ2ptRR5YfCP05-1&scaling=scale-down&content-scaling=fixed&page-id=1%3A6&starting-point-node-id=354%3A4650",
   },
